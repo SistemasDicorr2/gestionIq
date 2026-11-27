@@ -215,6 +215,13 @@ const currentStepProps = computed(() => {
 
 const updateFormData = (payload) => {
   Object.assign(formData, payload);
+  Object.keys(payload).forEach((key) => {
+    delete errors[key];
+  });
+  if (payload.set_completo === true) {
+    formData.informe_faltante = null;
+    delete errors.informe_faltante;
+  }
 };
 
 const nextStep = () => { if (currentStep.value < steps.value.length - 1) currentStep.value++; };
@@ -224,7 +231,7 @@ const validateForm = () => {
   Object.keys(errors).forEach(key => delete errors[key]);
   
   if (formData.set_completo === null) errors.set_completo = 'Este campo es requerido.';
-  if (formData.set_completo === false && !formData.informe_faltante) errors.informe_faltante = 'Este campo es requerido.';
+  if (formData.set_completo === false && (formData.informe_faltante === null || formData.informe_faltante === undefined)) errors.informe_faltante = 'Este campo es requerido.';
   const ratingKeys = ['rating_puntualidad', 'rating_condiciones', 'rating_asesoramiento', 'rating_evaluacion_general'];
   ratingKeys.forEach(key => { if (!formData[key] || formData[key] === 0) errors[key] = 'Debe seleccionar una puntuación.'; });
   
