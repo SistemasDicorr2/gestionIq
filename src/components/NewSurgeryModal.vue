@@ -29,8 +29,25 @@
 
           <!-- Cuerpo del Formulario (Grid Adaptable a Monitores 19" y Escritorio) -->
           <div class="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+
+            <!-- Aviso de Fecha de Corte OSSUM COR -->
+            <div v-if="isAfterCutover" class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 space-y-2">
+              <div class="flex items-start gap-2.5">
+                <span class="text-base leading-none mt-0.5">🔗</span>
+                <div class="text-xs text-amber-900 dark:text-amber-200">
+                  <p class="font-extrabold">Las cirugías nuevas se cargan desde OSSUM COR</p>
+                  <p class="mt-0.5 text-[11px] text-amber-800/90 dark:text-amber-300/90">
+                    Para evitar duplicados con el portal de instrumentadores, desde el <strong>15/12/2026</strong> el alta de cirugías debe realizarse en OSSUM COR y se sincroniza automáticamente aquí.
+                  </p>
+                </div>
+              </div>
+              <label class="flex items-center gap-2 pt-1 text-[11px] font-bold text-amber-900 dark:text-amber-200 cursor-pointer select-none">
+                <input type="checkbox" v-model="allowEmergencyManual" class="rounded border-amber-400 text-amber-600 focus:ring-amber-500" />
+                <span>Habilitar carga manual excepcional (solo emergencia)</span>
+              </label>
+            </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" :class="{ 'opacity-50 pointer-events-none select-none': isAfterCutover && !allowEmergencyManual }">
               <!-- Paciente -->
               <div class="space-y-1.5 md:col-span-2">
                 <label for="paciente" class="block text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -164,7 +181,7 @@
             </button>
             <button 
               type="submit" 
-              :disabled="isSubmitting" 
+              :disabled="isSubmitting || (isAfterCutover && !allowEmergencyManual)" 
               class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md transition-all disabled:opacity-50 flex items-center gap-1.5 active:scale-98"
             >
               <span>{{ isSubmitting ? 'Guardando...' : 'Guardar y Crear' }}</span>
@@ -177,9 +194,16 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch, onMounted } from 'vue';
+import { ref, reactive, computed, watch, onMounted } from 'vue';
 import { supabase } from '../services/supabase.js';
 import { useToast } from 'vue-toastification';
+
+const GIQ_CUTOVER_DATE = import.meta.env.VITE_GIQ_CUTOVER_DATE || '2026-12-15T00:00:00-03:00';
+const allowEmergencyManual = ref(false);
+const isAfterCutover = computed(() => {
+  const cutover = new Date(GIQ_CUTOVER_DATE);
+  return !isNaN(cutover.getTime()) && new Date() >= cutover;
+});
 
 const props = defineProps({
   show: Boolean,
@@ -267,6 +291,10 @@ const resetForm = () => {
 };
 
 const handleSubmit = async () => {
+  if (isAfterCutover.value && !allowEmergencyManual.value) {
+    toast.warning('Las cirugías nuevas deben cargarse en OSSUM COR.');
+    return;
+  }
   isSubmitting.value = true;
   try {
     const { data, error } = await supabase
