@@ -137,6 +137,28 @@ serve(async (req: Request) => {
         );
       }
 
+      const pacienteTrimmed = String(body.paciente).trim();
+      const pacienteUpper = pacienteTrimmed.toUpperCase();
+      if (
+        !pacienteTrimmed ||
+        pacienteUpper === "SIN PACIENTE" ||
+        pacienteUpper.includes("D08PATIENT") ||
+        pacienteUpper.includes("SYNTHETIC")
+      ) {
+        return jsonResponse(
+          { success: false, error: "Paciente inválido o en borrador (SIN PACIENTE / sintético). No se sincroniza." },
+          422
+        );
+      }
+
+      const fechaCx = body.fecha_cirugia ? String(body.fecha_cirugia).trim() : "";
+      if (!/^\d{4}-\d{2}-\d{2}/.test(fechaCx)) {
+        return jsonResponse(
+          { success: false, error: "fecha_cirugia obligatoria en formato YYYY-MM-DD." },
+          422
+        );
+      }
+
       const externalId = String(body.external_id).trim();
       const { data: existing } = await supabase
         .from("reportes")
