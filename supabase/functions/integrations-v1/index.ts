@@ -803,6 +803,139 @@ serve(async (req: Request) => {
       });
     }
 
+    // =========================================================================
+    // GET /instrumentadores — Listado completo del padrón
+    // =========================================================================
+    if (req.method === "GET" && routePath === "/instrumentadores") {
+      const { data, error } = await supabase
+        .from("instrumentadores")
+        .select("dni, nombre_completo, email, telefono, lugar_trabajo, cuil, banco, cbu, alias_bancario, created_at")
+        .order("nombre_completo", { ascending: true });
+
+      if (error) return jsonResponse({ success: false, error: error.message }, 500);
+      return jsonResponse({ success: true, data: data || [] });
+    }
+
+    // =========================================================================
+    // POST /instrumentadores/sync — Sincronización fill_missing desde OSSUM COR
+    // =========================================================================
+    if (req.method === "POST" && routePath === "/instrumentadores/sync") {
+      const body = await req.json().catch(() => null);
+      const rawItems = Array.isArray(body)
+        ? body
+        : Array.isArray(body?.items)
+          ? body.items
+          : body && typeof body === "object" && body.dni !== undefined
+            ? [body]
+            : null;
+
+      if (!rawItems) {
+        return jsonResponse(
+          { success: false, error: "Body inválido: se esperaba un objeto, arreglo o { items: [] }" },
+          400
+        );
+      }
+
+      const SYNC_FIELDS = [
+        "nombre_completo",
+        "email",
+        "telefono",
+        "lugar_trabajo",
+        "cuil",
+        "banco",
+        "cbu",
+        "alias_bancario",
+      ] as const;
+
+      const cleanStr = (val: unknown): string =>
+        val === null || val === undefined ? "" : String(val).trim();
+      const isEmpty = (val: unknown): boolean => cleanStr(val) === "";
+
+      const normalizedDnis = Array.from(
+        new Set(
+          rawItems
+            .map((it: Record<string, unknown>) => cleanStr(it?.dni).replace(/\D/g, ""))
+            .filter(Boolean)
+        )
+      );
+
+      const existingMap = new Map<string, Record<string, unknown>>();
+      if (normalizedDnis.length > 0) {
+        const { data: existingRows, error: fetchErr } = await supabase
+          .from("instrumentadores")
+          .select("dni, nombre_completo, email, telefono, lugar_trabajo, cuil, banco, cbu, alias_bancario")
+          .in("dni", normalizedDnis);
+
+        if (fetchErr) return jsonResponse({ success: false, error: fetchErr.message }, 500);
+        for (const row of existingRows || []) {
+          existingMap.set(String(row.dni), row);
+        }
+      }
+
+      let created = 0;
+      let updated = 0;
+      let skipped = 0;
+
+      for (const item of rawItems) {
+        if (!item || typeof item !== "object") {
+          skipped++;
+          continue;
+        }
+
+        const rec = item as Record<string, unknown>;
+        const dni = cleanStr(rec.dni).replace(/\D/g, "");
+        if (!dni) {
+          skipped++;
+          continue;
+        }
+
+        const existing = existingMap.get(dni);
+        if (existing) {
+          const patch: Record<string, string> = {};
+          for (const field of SYNC_FIELDS) {
+            const incoming = cleanStr(rec[field]);
+            if (incoming && isEmpty(existing[field])) {
+              patch[field] = incoming;
+            }
+          }
+
+          if (Object.keys(patch).length > 0) {
+            const { error: updErr } = await supabase
+              .from("instrumentadores")
+              .update(patch)
+              .eq("dni", dni);
+            if (updErr) return jsonResponse({ success: false, error: updErr.message }, 500);
+            existingMap.set(dni, { ...existing, ...patch });
+            updated++;
+          } else {
+            skipped++;
+          }
+        } else {
+          const nombre = cleanStr(rec.nombre_completo);
+          if (!nombre) {
+            skipped++;
+            continue;
+          }
+
+          const newRow: Record<string, string> = { dni, nombre_completo: nombre };
+          for (const field of SYNC_FIELDS) {
+            if (field === "nombre_completo") continue;
+            const incoming = cleanStr(rec[field]);
+            if (incoming) newRow[field] = incoming;
+          }
+
+          const { error: insErr } = await supabase
+            .from("instrumentadores")
+            .insert(newRow);
+          if (insErr) return jsonResponse({ success: false, error: insErr.message }, 500);
+          existingMap.set(dni, newRow);
+          created++;
+        }
+      }
+
+      return await saveIdempotent(200, { success: true, created, updated, skipped });
+    }
+
     return jsonResponse({ success: false, error: `Route not found: ${req.method} ${routePath}` }, 404);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);

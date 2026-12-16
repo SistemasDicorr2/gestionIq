@@ -5615,8 +5615,8 @@
     "semantic_hash": ""
   },
   "public/version.json": {
-    "mtime": 1797422491.6689458,
-    "ast_hash": "641ea9f520107bc027db373e15035342",
+    "mtime": 1797423510.9198198,
+    "ast_hash": "4fab35e45e945ae6076aacca5e7083c6",
     "semantic_hash": ""
   },
   "src/components/AccessHistoryModal.vue": {
@@ -6495,8 +6495,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/integrations-v1/index.ts": {
-    "mtime": 1797423035.5783565,
-    "ast_hash": "6b1fab4d7d3b6a0a2b543589569304ad",
+    "mtime": 1797424501.2307167,
+    "ast_hash": "3c003a9edf1add158af5de4a6ad44ac3",
     "semantic_hash": ""
   },
   "supabase/migrations/20261215_ossum_integration_bridge.sql": {
