@@ -24,6 +24,10 @@
                     {{ formData.id_cirugia }}
                   </span>
 
+                  <span v-if="formData?.external_id" class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300" :title="`Sincronizado desde OSSUM COR (${formData.external_id})`">
+                    🔗 OSSUM
+                  </span>
+
                   <span v-if="formData?.estado" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                     {{ formData.estado }}
@@ -161,6 +165,26 @@
                         "{{ formData.observaciones }}"
                       </p>
                       <p v-else class="text-[11px] italic text-slate-400">Sin observaciones registradas.</p>
+                    </div>
+                  </div>
+
+                  <!-- Referencias / Info Adicional (ej. Expediente / Siniestro desde OSSUM COR) -->
+                  <div v-if="formData.info_adicional || isEditing" class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
+                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                      📌 Referencias / Info Adicional
+                    </span>
+                    <EditableField 
+                      v-if="isEditing" 
+                      label="" 
+                      v-model="formData.info_adicional" 
+                      :is-editing="true" 
+                      type="textarea" 
+                      :show-label="false" 
+                    />
+                    <div v-else class="px-3 py-2 bg-indigo-50/70 dark:bg-indigo-950/30 rounded-xl border border-indigo-200/70 dark:border-indigo-900/50">
+                      <p class="text-[11px] font-semibold text-indigo-950 dark:text-indigo-200 whitespace-pre-wrap">
+                        {{ formData.info_adicional }}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -638,6 +662,7 @@ const saveChanges = async () => {
       lugar_cirugia: formData.value.lugar_cirugia?.trim() || null,
       consumo_realizado: formData.value.consumo_realizado?.trim() || null,
       observaciones: formData.value.observaciones?.trim() || null,
+      info_adicional: formData.value.info_adicional?.trim() || null,
       set_completo: typeof formData.value.set_completo === 'boolean' ? formData.value.set_completo : null,
       informe_faltante: typeof formData.value.informe_faltante === 'boolean' ? formData.value.informe_faltante : null,
       representante_ventas: formData.value.representante_ventas?.trim() || null,

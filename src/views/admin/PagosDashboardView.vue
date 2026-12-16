@@ -320,6 +320,24 @@
                         <span v-if="surgery.dias_antiguedad !== null" class="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
                           🕒 {{ surgery.dias_antiguedad }}d
                         </span>
+                        <!-- Semáforo de Liquidación Cruzada OSSUM -->
+                        <span
+                          v-if="surgery.ossum_billing_status"
+                          :class="[
+                            'inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border',
+                            surgery.ossum_billing_status === 'cobrado'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900/60'
+                              : surgery.ossum_billing_status === 'facturado'
+                              ? 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-900/60'
+                              : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                          ]"
+                          :title="surgery.ossum_invoice_number ? `Factura OSSUM: ${surgery.ossum_invoice_number}` : 'Estado facturación OSSUM COR'"
+                        >
+                          <span>{{ surgery.ossum_billing_status === 'cobrado' ? '🟢 Cobrado OSSUM' : surgery.ossum_billing_status === 'facturado' ? '🔵 Facturado OSSUM' : '⚪ Sin facturar OSSUM' }}</span>
+                          <span v-if="surgery.ossum_billed_amount > 0" class="font-mono">
+                            · Margen {{ formatCurrency(surgery.ossum_billed_amount - (Number(surgery.monto_a_pagar) || 0)) }}
+                          </span>
+                        </span>
                       </div>
                     </div>
                   </td>
@@ -909,7 +927,7 @@ const fetchData = async () => {
       const ids = surgeries.map(s => s.id).filter(Boolean);
       if (ids.length > 0) {
         const [{ data: reportesData, error: reportesError }, { data: controlesData }] = await Promise.all([
-          supabase.from('reportes').select('id, created_at, fecha_envio').in('id', ids),
+          supabase.from('reportes').select('id, created_at, fecha_envio, external_id, ossum_billing_status, ossum_billed_amount, ossum_invoice_number').in('id', ids),
           supabase.from('logistica_controles').select('cirugia_id, estado, observaciones, created_at').in('cirugia_id', ids)
         ]);
 
@@ -966,7 +984,11 @@ const fetchData = async () => {
               control_fecha: controlFecha,
               es_ok: esOk,
               tiene_problemas: tieneProblemas,
-              necesita_revision: necesitaRevision
+              necesita_revision: necesitaRevision,
+              external_id: r?.external_id || null,
+              ossum_billing_status: r?.ossum_billing_status || null,
+              ossum_billed_amount: Number(r?.ossum_billed_amount) || 0,
+              ossum_invoice_number: r?.ossum_invoice_number || null
             };
           });
         }

@@ -1,16 +1,16 @@
-# Graph Report - gestionIq  (2026-09-28)
+# Graph Report - gestionIq  (2026-12-16)
 
 ## Corpus Check
-- 981 files · ~1,331,044 words
+- 1018 files · ~1,390,627 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 8802 nodes · 11122 edges · 767 communities (634 shown, 133 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 83 edges (avg confidence: 0.56)
+- 9045 nodes · 11385 edges · 806 communities (667 shown, 139 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 85 edges (avg confidence: 0.56)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `253f8c87`
+- Built from commit: `b37b97fd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -480,7 +480,7 @@
 - [[_COMMUNITY_Control-Target Sync|Control-Target Sync]]
 - [[_COMMUNITY_Counting with Dynamic Scale|Counting with Dynamic Scale]]
 - [[_COMMUNITY_Depth-of-Field Blur (Selective Focus  Rack Focus)|Depth-of-Field Blur (Selective Focus / Rack Focus)]]
-- [[_COMMUNITY_Depth Scatter ↔ Assemble|Depth Scatter ↔ Assemble]]
+- [[_COMMUNITY_Card Morph Anchor|Card Morph Anchor]]
 - [[_COMMUNITY_Orbit with 3D Entry|Orbit with 3D Entry]]
 - [[_COMMUNITY_Transition Registry — machine source of truth|Transition Registry — machine source of truth]]
 - [[_COMMUNITY_Data Attributes Reference|Data Attributes Reference]]
@@ -496,7 +496,7 @@
 - [[_COMMUNITY_news — category module (search-driven)|news — category module (search-driven)]]
 - [[_COMMUNITY_text module · motion vocabulary (primitive → GSAP)|text module · motion vocabulary (primitive → GSAP)]]
 - [[_COMMUNITY_Asset treatments — weaving user media onto the beat spine|Asset treatments — weaving user media onto the beat spine]]
-- [[_COMMUNITY_Code vocabulary — the `code-` animation blocks|Code vocabulary — the `code-*` animation blocks]]
+- [[_COMMUNITY_RecordWeeklyScoreModal.vue|RecordWeeklyScoreModal.vue]]
 - [[_COMMUNITY_frame-packets.mjs|frame-packets.mjs]]
 - [[_COMMUNITY_run.sh|run.sh]]
 - [[_COMMUNITY_Tier 3 — stargazed-data-driven|Tier 3 — stargazed-data-driven]]
@@ -509,7 +509,7 @@
 - [[_COMMUNITY_render-and-composite.sh|render-and-composite.sh]]
 - [[_COMMUNITY_Frame worker — general-video delta|Frame worker — general-video delta]]
 - [[_COMMUNITY_Text Effects — Reference|Text Effects — Reference]]
-- [[_COMMUNITY_Sine Wave Loop (subtle jitter  bounded ambient)|Sine Wave Loop (subtle jitter / bounded ambient)]]
+- [[_COMMUNITY_Control-Target Sync|Control-Target Sync]]
 - [[_COMMUNITY_animation-map.test.mjs|animation-map.test.mjs]]
 - [[_COMMUNITY_Dissolve|Dissolve]]
 - [[_COMMUNITY_Distortion|Distortion]]
@@ -701,7 +701,7 @@
 - [[_COMMUNITY_MJML Head Components Reference|MJML Head Components Reference]]
 - [[_COMMUNITY_MJML Layout Components Reference|MJML Layout Components Reference]]
 - [[_COMMUNITY_GuiaEnvioPDF.vue|GuiaEnvioPDF.vue]]
-- [[_COMMUNITY_GlassModal.vue|GlassModal.vue]]
+- [[_COMMUNITY_Counting with Dynamic Scale|Counting with Dynamic Scale]]
 - [[_COMMUNITY_MorphingTabs.vue|MorphingTabs.vue]]
 - [[_COMMUNITY_formatNumber|formatNumber]]
 - [[_COMMUNITY_hyperframes.json|hyperframes.json]]
@@ -709,6 +709,7 @@
 - [[_COMMUNITY_MJML Compilation Reference|MJML Compilation Reference]]
 - [[_COMMUNITY_MJML Content Components Reference|MJML Content Components Reference]]
 - [[_COMMUNITY_Guía Técnica Notificaciones Web Push Remotas (VAPID) en Gestión IQ|Guía Técnica: Notificaciones Web Push Remotas (VAPID) en Gestión IQ]]
+- [[_COMMUNITY_NotificationsView.vue|NotificationsView.vue]]
 - [[_COMMUNITY_2026-09-11 — Separación Estricta de Reportes Automatizados (Single Responsibility)|2026-09-11 — Separación Estricta de Reportes Automatizados (Single Responsibility)]]
 - [[_COMMUNITY_HyperFrames Composition Project|HyperFrames Composition Project]]
 - [[_COMMUNITY_HyperFrames Composition Project|HyperFrames Composition Project]]
@@ -727,7 +728,7 @@
 - [[_COMMUNITY_syncFormSummaryWithPatients|syncFormSummaryWithPatients]]
 - [[_COMMUNITY_index.ts|index.ts]]
 - [[_COMMUNITY_EmailEnvioExitosoModal.vue|EmailEnvioExitosoModal.vue]]
-- [[_COMMUNITY_isSurgeryMatch|isSurgeryMatch]]
+- [[_COMMUNITY_heygen-search.mjs|heygen-search.mjs]]
 - [[_COMMUNITY_formatDate|formatDate]]
 - [[_COMMUNITY_processFiles|processFiles]]
 - [[_COMMUNITY_moverBorradorAHoy|moverBorradorAHoy]]
@@ -739,6 +740,40 @@
 - [[_COMMUNITY_index.ts|index.ts]]
 - [[_COMMUNITY_toast|toast]]
 - [[_COMMUNITY_subscribeToWebPush|subscribeToWebPush]]
+- [[_COMMUNITY_Running a bug bash|Running a bug bash]]
+- [[_COMMUNITY_generarLoteOperativoActualizado|generarLoteOperativoActualizado]]
+- [[_COMMUNITY_frame-packets.mjs|frame-packets.mjs]]
+- [[_COMMUNITY_Video Composition|Video Composition]]
+- [[_COMMUNITY_frame-packets.mjs|frame-packets.mjs]]
+- [[_COMMUNITY_heygen-video-provider.test.mjs|heygen-video-provider.test.mjs]]
+- [[_COMMUNITY_NewInstrumentadorModal.vue|NewInstrumentadorModal.vue]]
+- [[_COMMUNITY_frame-packets.mjs|frame-packets.mjs]]
+- [[_COMMUNITY_PaymentDetailModal.vue|PaymentDetailModal.vue]]
+- [[_COMMUNITY_ImportInstrumentadoresModal.vue|ImportInstrumentadoresModal.vue]]
+- [[_COMMUNITY_frame-packets.mjs|frame-packets.mjs]]
+- [[_COMMUNITY_Debugging a failing run|Debugging a failing run]]
+- [[_COMMUNITY_Exploring without a test|Exploring without a test]]
+- [[_COMMUNITY_Running tests|Running tests]]
+- [[_COMMUNITY_getSurgeryDate|getSurgeryDate]]
+- [[_COMMUNITY_Sine Wave Loop (subtle jitter  bounded ambient)|Sine Wave Loop (subtle jitter / bounded ambient)]]
+- [[_COMMUNITY_Driving the app over MCP|Driving the app over MCP]]
+- [[_COMMUNITY_preflight.mjs|preflight.mjs]]
+- [[_COMMUNITY_Code vocabulary — the `code-` animation blocks|Code vocabulary — the `code-*` animation blocks]]
+- [[_COMMUNITY_index.ts|index.ts]]
+- [[_COMMUNITY_hasMissingAmount|hasMissingAmount]]
+- [[_COMMUNITY_e2e|e2e]]
+- [[_COMMUNITY_e2e|e2e]]
+- [[_COMMUNITY_error|error]]
+- [[_COMMUNITY_fetchData|fetchData]]
+- [[_COMMUNITY_formatDate|formatDate]]
+- [[_COMMUNITY_Frame worker — faceless-explainer delta|Frame worker — faceless-explainer delta]]
+- [[_COMMUNITY_Frame worker — product-launch delta|Frame worker — product-launch delta]]
+- [[_COMMUNITY_PaginationControls.vue|PaginationControls.vue]]
+- [[_COMMUNITY_fetchInstrumentadores|fetchInstrumentadores]]
+- [[_COMMUNITY_fetchRankingData|fetchRankingData]]
+- [[_COMMUNITY_close|close]]
+- [[_COMMUNITY_.EditableField.vue|./EditableField.vue]]
+- [[_COMMUNITY_index.ts|index.ts]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `supabase` - 85 edges
@@ -767,11 +802,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (767 total, 133 thin omitted)
+## Communities (806 total, 139 thin omitted)
 
 ### Community 0 - "AdminView.vue"
 Cohesion: 0.07
-Nodes (22): activeFilters, applyFilters(), copyLinkFromCard(), currentPage, error, exportarSeleccionPDF(), fetchReportes(), goToPage() (+14 more)
+Nodes (23): activeFilters, applyFilters(), copyLinkFromCard(), currentPage, error, exportarSeleccionPDF(), fetchReportes(), goToPage() (+15 more)
 
 ### Community 1 - "ReportEventsAndPdfs.vue"
 Cohesion: 0.03
@@ -782,8 +817,8 @@ Cohesion: 0.06
 Nodes (48): addDays(), appendPlainSection(), appliedFilters, applyFilters(), buildHtmlSection(), buildReportHtml(), buildReportPlainText(), CandidateBlock (+40 more)
 
 ### Community 3 - "ActivitySummaryView.vue"
-Cohesion: 0.05
-Nodes (35): requestWebNotificationPermission, activeTab, allActivityData, authenticate(), cirugiasCobradasMesCount, cirugiasPendientesCount, comprobantesRecientes, dni (+27 more)
+Cohesion: 0.04
+Nodes (42): requestWebNotificationPermission, activeTab, allActivityData, authenticate(), cirugiasCobradasMesCount, cirugiasPendientesCount, comprobantesRecientes, dni (+34 more)
 
 ### Community 4 - "IncidenciasView.vue"
 Cohesion: 0.09
@@ -791,7 +826,7 @@ Nodes (27): apply(), clear(), emit, filters, initialFilters, generateIncidencesP
 
 ### Community 5 - "ReportDrawer.vue"
 Cohesion: 0.08
-Nodes (25): ./RatingRow.vue, activeTab, cancelDelete(), cancelEdit(), close(), confirmDelete(), currentPdfVersion, deleteConfirmState (+17 more)
+Nodes (19): ./RatingRow.vue, activeTab, currentPdfVersion, deleteConfirmState, deleteCountdown, EditableField, formData, hasIntervention (+11 more)
 
 ### Community 6 - "AGENTS.md"
 Cohesion: 0.05
@@ -815,11 +850,11 @@ Nodes (18): useOrdenDePagoPDF(), allCirugias, confirmarYRegistrar(), error, fetc
 
 ### Community 11 - "PagosDashboardView.vue"
 Cohesion: 0.04
-Nodes (58): activeFilterChips, activeKpiFilter, activeKpiLabel, allPendingSurgeries, amountKpiFilterMode, areAllSelected, cargarSinComprobante, currentMonthAmount (+50 more)
+Nodes (40): activeFilterChips, activeKpiFilter, activeKpiLabel, allPendingSurgeries, amountKpiFilterMode, areAllSelected, cargarSinComprobante, currentMonthAmount (+32 more)
 
 ### Community 12 - "dependencies"
-Cohesion: 0.21
-Nodes (9): close(), emit, form, handleSubmit(), isSubmitting, props, quickChips, sugerencias (+1 more)
+Cohesion: 0.18
+Nodes (11): allowEmergencyManual, close(), emit, form, handleSubmit(), isAfterCutover, isSubmitting, props (+3 more)
 
 ### Community 13 - "AdminLayout.vue"
 Cohesion: 0.08
@@ -827,11 +862,11 @@ Nodes (17): handleNotificationClick(), { hasUpdate, reloadApp }, headerConfig, i
 
 ### Community 14 - "InstrumentadoresView.vue"
 Cohesion: 0.04
-Nodes (51): xlsx, generateRankingPDF(), activeTab, avatarBgs, capitalizeName(), copiedDni, copiedMsgDni, copiedNotifDni (+43 more)
+Nodes (35): activeTab, avatarBgs, conEmailCount, copiedDni, copiedMsgDni, copiedNotifDni, currentPage, endDate (+27 more)
 
 ### Community 15 - "FichaView.vue"
-Cohesion: 0.18
-Nodes (13): checkDni(), dni, dniError, emit, instrumentador, instrumentadorFound, isCheckingDni, isSaving (+5 more)
+Cohesion: 0.15
+Nodes (15): checkDni(), dni, dniError, email, emit, instrumentador, instrumentadorFound, isCheckingDni (+7 more)
 
 ### Community 16 - "LogisticaControl.vue"
 Cohesion: 0.07
@@ -866,8 +901,8 @@ Cohesion: 0.09
 Nodes (17): areAllSelected, fetchInstrumentadores(), fileUploaderRef, handleInstrumentadorSelected(), instrumentadores, isFormValid, isLoadingCirugias, isSaving (+9 more)
 
 ### Community 24 - "DividirOrdenDePago.vue"
-Cohesion: 0.11
-Nodes (17): allOrders, dniASeparar, fetchOrders(), fileUploader, filteredOrders, handleSplit(), instrumentadoresEnOrden, isFormValid (+9 more)
+Cohesion: 0.12
+Nodes (16): allOrders, dniASeparar, fetchOrders(), fileUploader, filteredOrders, handleSplit(), instrumentadoresEnOrden, isFormValid (+8 more)
 
 ### Community 25 - "Gentle AI — Branch & PR Skill"
 Cohesion: 0.11
@@ -950,8 +985,8 @@ Cohesion: 0.07
 Nodes (26): activeLightboxIndex, activeTab, existingControlWarning, fetchHistory(), fileUploaderRef, filteredControls, form, formatDate() (+18 more)
 
 ### Community 45 - "NotificationsView.vue"
-Cohesion: 0.13
-Nodes (15): changePage(), emit, endItem, props, startItem, totalPages, currentPage, error (+7 more)
+Cohesion: 0.11
+Nodes (13): DocumentIcon, HistoryIcon, HomeIcon, isLoggingOut, mainNavItems, mobileNavItems, PlusIcon, router (+5 more)
 
 ### Community 46 - "AuthorizationModal.vue"
 Cohesion: 0.27
@@ -970,8 +1005,8 @@ Cohesion: 0.22
 Nodes (8): Approve with a note, Ask for split, Commands, Comment Formula, Examples, Request change, Voice Rules, When to Use
 
 ### Community 50 - "ToolAnularPago.vue"
-Cohesion: 0.25
-Nodes (8): Card Morph Anchor, Critical Constraints, How It Works, Morph channels, Recipe, See also, Values, Variations
+Cohesion: 0.04
+Nodes (43): Ambient Glow Bloom, Critical Constraints, How It Works, Recipe, See also, Shimmer sweep (text-clipped status-phrase working-state), Values, Variations (+35 more)
 
 ### Community 51 - "NewSurgeryModal.vue"
 Cohesion: 0.04
@@ -994,8 +1029,8 @@ Cohesion: 0.07
 Nodes (45): generate_bgm(), main(), parse_args(), analyze(), annotate_section_feel(), band_energy_curves(), beat_grid(), classify_drum() (+37 more)
 
 ### Community 56 - "NewInstrumentadorModal.vue"
-Cohesion: 0.07
-Nodes (27): isLoading, logs, props, emit, handleSubmit(), isSubmitting, pointsToAdd, props (+19 more)
+Cohesion: 0.08
+Nodes (20): isLoading, logs, props, emit, handleSubmit(), isSubmitting, pointsToAdd, props (+12 more)
 
 ### Community 57 - "NotificationBell.vue"
 Cohesion: 0.29
@@ -1006,8 +1041,8 @@ Cohesion: 0.25
 Nodes (7): Commands, Documentation, HyperFrames Composition Project, Key Rules, Linting — ALWAYS RUN AFTER CHANGES, Project Structure, Skills — USE THESE FIRST
 
 ### Community 59 - "AddPointsModal.vue"
-Cohesion: 0.10
-Nodes (20): dependencies, chart.js, date-fns, file-saver, @heroicons/vue, jspdf-autotable, @lucide/vue, lucide-vue-next (+12 more)
+Cohesion: 0.83
+Nodes (3): formatDateOnly(), formatDateTime(), generateTraceabilityReport()
 
 ### Community 60 - "useDarkMode.js"
 Cohesion: 0.43
@@ -1022,8 +1057,8 @@ Cohesion: 0.33
 Nodes (6): emit, endDate, handleGenerate(), modalContent, startDate, toast
 
 ### Community 63 - "ImportInstrumentadoresModal.vue"
-Cohesion: 0.17
-Nodes (14): html2canvas, jspdf, downloadDirectPDF(), generatePDF(), downloadIndividualOrderPdf(), exportarListaPDF(), exportarResumenPacientePDF(), exportarTrazabilidadPDF() (+6 more)
+Cohesion: 0.22
+Nodes (8): Example, Frame comments — `.hyperframes/frame-comments.json`, Frontmatter (global direction), Notes, Parsed manifest, Per-frame sections, `SCRIPT.md` (out of scope here), Storyboard format — `STORYBOARD.md` + parsed manifest
 
 ### Community 64 - "PostPagoModal.vue"
 Cohesion: 0.13
@@ -1054,8 +1089,8 @@ Cohesion: 0.11
 Nodes (16): emit, fetchCirugias(), handleSearch(), loading, props, results, searchTerm, selectCirugia() (+8 more)
 
 ### Community 71 - "NewSurgeryModal.vue"
-Cohesion: 0.08
-Nodes (34): activeTab, allSelected, computedEmailHtml, currentUserInfo, emailList, emit, formatDate(), formatNowDateTime() (+26 more)
+Cohesion: 0.07
+Nodes (36): emit, props, activeTab, allSelected, computedEmailHtml, currentUserInfo, emailList, emit (+28 more)
 
 ### Community 72 - "jspdf"
 Cohesion: 0.08
@@ -1066,12 +1101,12 @@ Cohesion: 0.50
 Nodes (4): emit, isSelected, props, select()
 
 ### Community 74 - "getSurgeryDate"
-Cohesion: 0.04
-Nodes (43): Ambient Glow Bloom, Critical Constraints, How It Works, Recipe, See also, Shimmer sweep (text-clipped status-phrase working-state), Values, Variations (+35 more)
+Cohesion: 0.09
+Nodes (31): notification, description, duration, file, emailAddress, emailEnabled, emit, enablePushNotifications() (+23 more)
 
 ### Community 75 - "InstrumentadoresFilters.vue"
 Cohesion: 0.11
-Nodes (35): paramsFromIntent(), freezeLocalFile(), isDirectMediaUrl(), firstSemver(), isLibraryLutOfflineMiss(), colorMiss(), commandText(), DEFAULT_EXT (+27 more)
+Nodes (35): paramsFromIntent(), firstSemver(), isLibraryLutOfflineMiss(), colorMiss(), commandText(), DEFAULT_EXT, defaultExt(), emailFromAuthStatus() (+27 more)
 
 ### Community 76 - "RadioPillSelector.vue"
 Cohesion: 0.67
@@ -1090,8 +1125,8 @@ Cohesion: 0.13
 Nodes (11): activePhotoIndex, confirmDeleteFile(), emit, filePendingDelete, getPublicUrl(), getThumbnailUrl(), imageFiles, isLightboxVisible (+3 more)
 
 ### Community 81 - "addFiles"
-Cohesion: 0.11
-Nodes (13): DocumentIcon, HistoryIcon, HomeIcon, isLoggingOut, mainNavItems, mobileNavItems, PlusIcon, router (+5 more)
+Cohesion: 0.22
+Nodes (18): dedupe(), emptyFile(), isRecord(), mergedPreferences(), PREFERENCE_KEYS, preferenceKeyFor(), projectPrefsPath(), readPrefsFile() (+10 more)
 
 ### Community 82 - "error"
 Cohesion: 0.11
@@ -1102,8 +1137,8 @@ Cohesion: 0.09
 Nodes (18): confirming, emit, handleAnular(), isSubmitting, props, { showSuccessToast, showErrorToast }, emit, fileUploader (+10 more)
 
 ### Community 85 - "handleExport"
-Cohesion: 0.17
-Nodes (23): nextId(), BRIEF_CONTENT_KEYS, briefWorkflow(), FRAME_CONTENT_KEYS, frameTitle(), freezeRecipe(), FRONTMATTER_CONTENT_KEYS, listRecipes() (+15 more)
+Cohesion: 0.18
+Nodes (22): BRIEF_CONTENT_KEYS, briefWorkflow(), FRAME_CONTENT_KEYS, frameTitle(), freezeRecipe(), FRONTMATTER_CONTENT_KEYS, listRecipes(), prefValue() (+14 more)
 
 ### Community 93 - "copyPermanentLink"
 Cohesion: 0.09
@@ -1134,8 +1169,8 @@ Cohesion: 0.13
 Nodes (15): Async Dependencies, Built-in Components & Directives, Custom Directives, Directive Arguments & Modifiers, Events, Global Registration, Include/Exclude, KeepAlive (+7 more)
 
 ### Community 122 - "ToolModificarMontosNotas.vue"
-Cohesion: 0.25
-Nodes (8): 1 — Growth Bars (CSS `scaleY` stagger), 2 — Progress Fill, 3 — Star-Rating Fill (fractional), Critical Constraints, Recipe, See also, Stat Bars & Fills, Values
+Cohesion: 0.10
+Nodes (19): 1. Clasificación de Evidencia, 2. Stack Tecnológico Real y Versiones, 3.1. Modelo Arquitectónico [Verificado], 3. Estructura Frontend vs. Backend, 4.1. Ausencia de API Routes tradicionales [Verificado], 4.2. Servicios Frontend en `src/services/` [Verificado], 4. API Routes, Server Actions y Servicios Existentes, 5.1. Esquema y Configuración PostgREST [Verificado] (+11 more)
 
 ### Community 123 - "JavaScript API"
 Cohesion: 0.14
@@ -1186,8 +1221,8 @@ Cohesion: 0.18
 Nodes (10): Advanced: Numerical Tweening with Watchers, Basic Pattern, Color Theme Transition, Common Use Cases, Following Mouse Position, Performance Considerations, Progress Animation, Scroll-based Animation (+2 more)
 
 ### Community 135 - "Reactivity, Lifecycle & Composables"
-Cohesion: 0.25
-Nodes (7): computed, Effect Scope, Lifecycle Hooks, reactive & readonly, Reactivity, Reactivity, Lifecycle & Composables, ref vs shallowRef
+Cohesion: 0.18
+Nodes (11): computed, Effect Scope, Flush Timing, Lifecycle Hooks, reactive & readonly, Reactivity, Reactivity, Lifecycle & Composables, ref vs shallowRef (+3 more)
 
 ### Community 136 - "Script Setup & Macros"
 Cohesion: 0.18
@@ -1250,8 +1285,8 @@ Cohesion: 0.22
 Nodes (8): Always add keys for list rendering, Implement `v-model` explicitly, Prefer functional components for stateless UI, Prefer templates over render functions, Render Function Patterns and Performance, Task List, Use `withDirectives` for custom directives, Use `withModifiers` / `withKeys` for event modifiers
 
 ### Community 151 - "copyPermanentLink"
-Cohesion: 0.09
-Nodes (21): closeModal(), descargarPDF(), detalle, emit, error, fetchDetalleOrden(), { generarReporteDesdeDetalleOrden }, isGeneratingPdf (+13 more)
+Cohesion: 0.15
+Nodes (12): closeModal(), descargarPDF(), detalle, emit, error, fetchDetalleOrden(), { generarReporteDesdeDetalleOrden }, isGeneratingPdf (+4 more)
 
 ### Community 152 - "9. AI TELLS (Forbidden Patterns)"
 Cohesion: 0.25
@@ -1298,8 +1333,8 @@ Cohesion: 0.29
 Nodes (7): 6.A Hardware Acceleration, 6.B Reduced Motion (mandatory), 6.C Dark Mode (mandatory for any consumer-facing page), 6.D Core Web Vitals Targets, 6.E DOM Cost, 6.F Z-Index Restraint, 6. PERFORMANCE & ACCESSIBILITY GUARDRAILS
 
 ### Community 163 - "Best practices for `computed`"
-Cohesion: 0.25
-Nodes (5): error, fetchRanking(), loading, ranking, toast
+Cohesion: 0.13
+Nodes (14): 1. Principios de Diseño de la Integración, 2.1. Autenticación Servidor a Servidor (S2S), 2.2. Autorización y Scopes de Permisos, 2. Arquitectura de Comunicación y Autenticación S2S, 3. Estrategia de Sincronización: Unidireccional vs. Bidireccional, 4.1. `GET /surgeries` — Listado de Cirugías con Filtros y Paginación, 4.2. `GET /surgeries/{id}` — Detalle Completo de Cirugía y Evidencias, 4.3. `POST /surgeries` — Ingesta / Creación de Cirugía desde OSSUM COR (+6 more)
 
 ### Community 164 - "Teleport Component Best Practices"
 Cohesion: 0.29
@@ -1322,12 +1357,12 @@ Cohesion: 0.29
 Nodes (6): Avoid Exporting Mutable Module State, Choose the Lightest Store Approach, Do Not Use Runtime Singletons in SSR, State Management Strategy, Task List, Use `createGlobalState` for Small SPA Global State
 
 ### Community 169 - "Vue"
-Cohesion: 0.20
+Cohesion: 0.29
 Nodes (7): Component Template, Core, Features, Key Imports, Preferences, Quick Reference, Vue
 
 ### Community 170 - "Key Config Options"
-Cohesion: 0.11
-Nodes (17): devDependencies, autoprefixer, @electric-sql/pglite, pg-mem, postcss, tailwindcss, @types/signature_pad, vite (+9 more)
+Cohesion: 0.10
+Nodes (20): dependencies, chart.js, date-fns, file-saver, @heroicons/vue, jspdf-autotable, @lucide/vue, lucide-vue-next (+12 more)
 
 ### Community 171 - "Supabase Postgres Best Practices"
 Cohesion: 0.33
@@ -1338,8 +1373,8 @@ Cohesion: 0.07
 Nodes (14): ia(), Md(), Nd(), oa(), Od(), pa(), Pd(), qa() (+6 more)
 
 ### Community 173 - "Glob Import"
-Cohesion: 0.06
-Nodes (20): errorMsg, isLoading, logisticaControls, props, selectedControlForReport, showReporteModal, dateTimeFormatter, errorMsg (+12 more)
+Cohesion: 0.11
+Nodes (10): errorMsg, isLoading, logisticaControls, props, selectedControlForReport, showReporteModal, activeComponent, activeTab (+2 more)
 
 ### Community 174 - "Async Component Best Practices"
 Cohesion: 0.33
@@ -1347,7 +1382,7 @@ Nodes (5): Async Component Best Practices, Delay Guidelines, Prevent Loading Spi
 
 ### Community 175 - "handleSubmit"
 Cohesion: 0.11
-Nodes (29): CubeValidateError, DEFAULT_DOMAIN_MAX, DEFAULT_DOMAIN_MIN, isNumericDataLine(), main(), parseCube(), parseFiniteNumber(), parseSize() (+21 more)
+Nodes (28): CubeValidateError, DEFAULT_DOMAIN_MAX, DEFAULT_DOMAIN_MIN, isNumericDataLine(), main(), parseCube(), parseFiniteNumber(), parseSize() (+20 more)
 
 ### Community 176 - "FormStepComments.vue"
 Cohesion: 0.47
@@ -1394,20 +1429,20 @@ Cohesion: 0.67
 Nodes (3): emit, handleCopyOrOpen(), props
 
 ### Community 187 - "getSurgeryDate"
-Cohesion: 0.29
-Nodes (3): close(), emit, props
+Cohesion: 0.07
+Nodes (26): 1. Arquitectura General de Gestión IQ, 2.1. Rutas Públicas (Acceso sin sesión de Supabase Auth), 2.2. Rutas Privadas — Administración (`app_metadata.role === 'admin'`), 2.3. Rutas Privadas — Logística (`app_metadata.role IN ('logistica', 'admin')`), 2. Mapa Completo de Rutas Web (`src/router/index.js`), 3.1. Tabla Central: `public.reportes` (38 columnas — Verificado en vivo en Supabase), 3.2. Instrumentadores, Links y Evidencias, 3.3. Módulo de Informes Diarios de Logística (Lo que se traslada a OSSUM COR) (+18 more)
 
 ### Community 188 - "generatePDF"
-Cohesion: 0.83
-Nodes (3): formatDateOnly(), formatDateTime(), generateTraceabilityReport()
+Cohesion: 0.17
+Nodes (14): html2canvas, jspdf, downloadDirectPDF(), generatePDF(), downloadIndividualOrderPdf(), exportarListaPDF(), exportarResumenPacientePDF(), exportarTrazabilidadPDF() (+6 more)
 
 ### Community 224 - "fetchReportes"
 Cohesion: 0.06
 Nodes (30): Caption Exit Guarantee, Captions, Constraints, Further References, Per-Word Styling, Positioning, Pre-Built Caption Components, Script-to-Style Mapping (+22 more)
 
 ### Community 225 - "ToolCambiarComprobante.vue"
-Cohesion: 0.33
-Nodes (5): HEYGEN_CLIENT_SOURCE_HEADERS, bgmProvider, HEYGEN_CLIENT_SOURCE_ARGV, heygenSearch(), sfxProvider
+Cohesion: 0.13
+Nodes (14): 1. Metodología y Criterios de Clasificación, 2.1. Cirugías y Expedientes, 2.2. Pacientes, 2.3. Médicos Cirujanos, 2.4. Instituciones y Clientes (Financiadores / Obras Sociales), 2.5. Coordinadores y Responsables, 2.6. Estados Quirúrgicos, 2.7. Fechas y Programación (+6 more)
 
 ### Community 226 - "generatePDF"
 Cohesion: 0.06
@@ -1426,8 +1461,8 @@ Cohesion: 0.60
 Nodes (4): close(), confirmAction(), emit, props
 
 ### Community 230 - "./EditableField.vue"
-Cohesion: 0.50
-Nodes (3): ./EditableField.vue, displayValue, props
+Cohesion: 0.13
+Nodes (14): 1.1. Peligro del uso de `service_role` hacia Sistemas Externos [Crítico], 1.2. Limitaciones Actuales de RLS en Gestión IQ [Verificado], 1. Riesgos de Acceso Privilegiado y Límites de RLS, 2.1. Riesgo de Colisión de Tenancy [Crítico], 2. Aislamiento Multiempresa (Multi-Tenant Risk), 3.1. Principio de Conocimiento Cero (Zero-Knowledge), 3. Gestión de Credenciales y Secretos, 4.1. Marco Legal Aplicable (+6 more)
 
 ### Community 231 - "Avoid Expensive Operations in Updated Hook"
 Cohesion: 0.40
@@ -1446,24 +1481,24 @@ Cohesion: 0.33
 Nodes (6): Custom Queries, Eager Loading, Glob Import, Multiple Patterns, Named Imports, Negative Patterns
 
 ### Community 235 - "SKILL.md"
-Cohesion: 0.06
-Nodes (27): Designing each element (faceless-explainer constraint), Frame worker — faceless-explainer delta, Your `focal:` / `roles:` — invented elements, Blueprints (the proven shapes), Motion coverage, Picking guidance, Role → blueprint menu, The 22 blueprints (+19 more)
+Cohesion: 0.05
+Nodes (32): Designing each element (faceless-explainer constraint), Frame worker — faceless-explainer delta, Your `focal:` / `roles:` — invented elements, Blueprints (the proven shapes), Motion coverage, Picking guidance, Role → blueprint menu, The 22 blueprints (+24 more)
 
 ### Community 236 - "FaqSection.vue"
-Cohesion: 0.06
-Nodes (22): baseUrl, customMessage, isCopied, isPreviewEmailOpen, props, selectedTemplate, toast, faqItems (+14 more)
+Cohesion: 0.07
+Nodes (23): faqItems, openFaqId, dotColorClass, props, sizeClasses, variantClasses, closeModal(), emit (+15 more)
 
 ### Community 237 - "startUpload"
 Cohesion: 0.29
 Nodes (8): addMovementToList(), cancelEditMovement(), clearEntregaOrigen(), clearSelectedCirugia(), deleteMovimiento(), moveMovementDown(), moveMovementUp(), scheduleAutoSave()
 
 ### Community 238 - "saveDraftInternal"
-Cohesion: 0.14
-Nodes (44): cacheEntryDir(), cacheGet(), cacheGetByEntity(), cachePut(), contentHash(), findGlobalBySha(), globalMediaDir(), importFromCache() (+36 more)
+Cohesion: 0.16
+Nodes (40): cacheEntryDir(), cacheGet(), cacheGetByEntity(), cachePut(), contentHash(), globalMediaDir(), importFromCache(), isComplete() (+32 more)
 
 ### Community 240 - "RecordWeeklyScoreModal.vue"
-Cohesion: 0.29
-Nodes (7): emit, formData, handleSubmit(), initialFormData, isSubmitting, props, toast
+Cohesion: 0.25
+Nodes (6): chartData, chartOptions, countsList, hasData, props, totalVotes
 
 ### Community 241 - "build-frame.mjs"
 Cohesion: 0.07
@@ -1478,20 +1513,20 @@ Cohesion: 0.07
 Nodes (29): Animation, Aspect distortion / sharp channel-stride make the alpha garbage, Blending, Bright backgrounds wash out screen blend, Centered crown eaten by body, CoreML execution provider corrupts face alpha, Crown / centered text, Crown font too small for frame → half-swallowed (+21 more)
 
 ### Community 244 - "Cursor Drag"
-Cohesion: 0.07
-Nodes (25): Critical Constraints, Cursor Click Ripple, Recipe, See also, Values, Variations, Critical Constraints, Cursor Drag (+17 more)
+Cohesion: 0.09
+Nodes (19): Critical Constraints, Physics Press Reaction (Cursor + Element Synced), Recipe, See also, Values, Variations, Critical Constraints, Press-Release Spring Chain (+11 more)
 
 ### Community 245 - "build-frame.mjs"
 Cohesion: 0.08
 Nodes (25): argv, brandColors, brandColorStats, brandFonts, brandFontWeights, __dirname, framePath, hexToHsl() (+17 more)
 
 ### Community 246 - "audio.mjs"
-Cohesion: 0.07
-Nodes (22): anomalies, argv, bgmFields, bgmModeOverride, HERE, hyperframesDir, langOverride, lyriaRecipe (+14 more)
+Cohesion: 0.08
+Nodes (21): anomalies, argv, bgmFields, bgmModeOverride, HERE, hyperframesDir, langOverride, lyriaRecipe (+13 more)
 
 ### Community 247 - "resolve.test.mjs"
-Cohesion: 0.14
-Nodes (3): REPO_ROOT, RESOLVE_CLI, tests
+Cohesion: 0.10
+Nodes (8): freezeLocalFile(), isDirectMediaUrl(), status(), REPO_ROOT, RESOLVE_CLI, spawnResolveAsync(), tests, RFC-1918
 
 ### Community 248 - "Slideshow authoring contract"
 Cohesion: 0.07
@@ -1538,12 +1573,12 @@ Cohesion: 0.08
 Nodes (24): 1 · Cover (identity · move: oversized serif · green · left), 2 · Topic Tiles (catalog · move: rotating-fill grid · cream · the dense frame), 3 · KPI Stat (data · move: oversized figure · green), 4 · Statement (quote · move: display serif · cream · left), 5 · Step Framework (process · move: 8px step tiles · cream/green), 6 · Chart (data · move: bars + meta · green), Approved Real Entities, Aspect-Ratio Behavior (+16 more)
 
 ### Community 259 - "registry.mjs"
-Cohesion: 0.16
-Nodes (12): brandProvider, iconProvider, imageProvider, getProvider(), getProviders(), listFor(), listTypes(), providerMatches() (+4 more)
+Cohesion: 0.09
+Nodes (32): bgmProvider, brandProvider, heygenSearch(), iconProvider, imageProvider, entityFrom(), FAVICON_DOMAINS, faviconDomainFor() (+24 more)
 
 ### Community 260 - "local-models.mjs"
-Cohesion: 0.21
-Nodes (13): SKILL, CAPABILITIES, describeModelLadder(), listModels(), meetsSpecs(), MODELS, rankedByPreference(), IMPORTANT: download the weights with a targeted include list first; (+5 more)
+Cohesion: 0.13
+Nodes (18): allowAllDuplicatesProcessing(), allowDuplicateProcessing(), clearAllFiles(), confirmarConciliacion(), ejecutarConfirmacionConciliacion(), handleConfirmAllowZero(), handleConfirmExcludeZero(), handleDividirToggle() (+10 more)
 
 ### Community 261 - "Part 1 — the move vocabulary"
 Cohesion: 0.08
@@ -1579,11 +1614,11 @@ Nodes (24): 1 · Cover (identity · move: oversized EB Garamond · cream), 2 · 
 
 ### Community 269 - "tts.mjs"
 Cohesion: 0.17
-Nodes (17): elevenlabsAvailable(), ffmpegDurationFallback(), ffprobeDuration(), heygenAvailable(), parseFfmpegDurationBanner(), pickProvider(), relTo(), _resetNpxResolutionWarnForTests() (+9 more)
+Nodes (16): elevenlabsAvailable(), ffmpegDurationFallback(), ffprobeDuration(), parseFfmpegDurationBanner(), pickProvider(), relTo(), _resetNpxResolutionWarnForTests(), resolveNpxCliFromNpmExecPath() (+8 more)
 
 ### Community 270 - "Part 1 — the move vocabulary"
-Cohesion: 0.08
-Nodes (23): 1. Smooth beats bouncy — `power3` is the default, 2. Sequential reveal in the back ~50%, timed to the voiceover, 3. No lazy breathing, no bad pan/push — "no motion over bad motion", 4. Internal seams are velocity-matched cuts, Aliveness during a hold (use sparingly — see Part 2), Camera, Count-up / data, Emphasis / marker (+15 more)
+Cohesion: 0.04
+Nodes (43): 1. Zoom-Through (forward), 2. Inverse Zoom-Through (backward), 3. Cut the Curve (Scene Transitions), 4. Waterfall Cut (word-by-word cut-the-curve), Anti-Patterns, Blur Logic (applies to all Z-axis variants), Choosing a Variant, Cut catalog — within-frame seams (worker-built) (+35 more)
 
 ### Community 271 - "Part 1 — the move vocabulary"
 Cohesion: 0.08
@@ -1599,19 +1634,19 @@ Nodes (23): 1. Hard constraints first — baked graphics, 2. Subject body bias �
 
 ### Community 274 - "discrete-text-sequence.md"
 Cohesion: 0.09
-Nodes (18): Critical Constraints, Discrete Text Sequence, How It Works, Recipe, See also, Values, Variations, Critical Constraints (+10 more)
+Nodes (17): Critical Constraints, How It Works, Recipe, See also, Two-Phase Camera Cursor Tracking, Values, Variations, Critical Constraints (+9 more)
 
 ### Community 275 - "dither.mjs"
 Cohesion: 0.19
 Nodes (20): frameRateNumber(), IMAGE_EXTENSIONS, OUTPUT_IMAGE_EXTENSIONS, probe(), processImage(), processVideo(), run(), temporaryOutput() (+12 more)
 
 ### Community 276 - "heygen-cli.mjs"
-Cohesion: 0.19
-Nodes (20): ACTIONABLE_MESSAGES, classifyHeygenError(), classifyHeygenErrorCode(), classifyHeygenErrorResult(), consumeHeygenRemediation(), flushHeygenFailureTracking(), heygenErrorDetail(), pendingFailureTracking (+12 more)
+Cohesion: 0.11
+Nodes (24): HEYGEN_CLIENT_SOURCE_HEADERS, freezeUrl(), ACTIONABLE_MESSAGES, classifyHeygenError(), classifyHeygenErrorCode(), classifyHeygenErrorResult(), consumeHeygenRemediation(), flushHeygenFailureTracking() (+16 more)
 
 ### Community 277 - "logo-provider.mjs"
-Cohesion: 0.19
-Nodes (19): entityFrom(), FAVICON_DOMAINS, faviconDomainFor(), faviconSearch(), fetchJson(), GITHUB_ORGS, githubAvatarSearch(), githubOrgFor() (+11 more)
+Cohesion: 0.15
+Nodes (13): devDependencies, ai, autoprefixer, e2e, @e2e-dev/web, @electric-sql/pglite, pg-mem, postcss (+5 more)
 
 ### Community 278 - "seam-gate.mjs"
 Cohesion: 0.16
@@ -1626,8 +1661,8 @@ Cohesion: 0.16
 Nodes (21): applyDuration(), applyMeta(), applyPoster(), applyStatus(), assignGlobal(), buildFrame(), emptyGlobals(), endsFrameSection() (+13 more)
 
 ### Community 281 - "bgm.mjs"
-Cohesion: 0.18
-Nodes (13): BGM_PY_DEPS, bgmDefaultVolume(), generateBgmDetached(), LYRIA_PY_DEPS, lyriaKey(), musicgenScript(), pipInstall(), pyOk() (+5 more)
+Cohesion: 0.16
+Nodes (14): BGM_PY_DEPS, bgmDefaultVolume(), generateBgmDetached(), inferBgmPrompt(), LYRIA_PY_DEPS, lyriaKey(), musicgenScript(), pipInstall() (+6 more)
 
 ### Community 282 - "stats.mjs"
 Cohesion: 0.15
@@ -1658,8 +1693,8 @@ Cohesion: 0.20
 Nodes (18): padFrameInternalDuration(), DEFAULT_REGISTRY_PATH, here, loadTransitionRegistry(), transitionsByName(), buildGsap(), extendFrameTail(), flag() (+10 more)
 
 ### Community 289 - "Cut catalog — within-frame seams (worker-built)"
-Cohesion: 0.10
-Nodes (20): 1. Zoom-Through (forward), 2. Inverse Zoom-Through (backward), 3. Cut the Curve (Scene Transitions), 4. Waterfall Cut (word-by-word cut-the-curve), Anti-Patterns, Blur Logic (applies to all Z-axis variants), Choosing a Variant, Cut catalog — within-frame seams (worker-built) (+12 more)
+Cohesion: 0.29
+Nodes (7): HERE, sfxLibDir, downloadTo(), searchSounds(), r3(), resolveSfx(), slug()
 
 ### Community 290 - "transitions.mjs"
 Cohesion: 0.20
@@ -1698,12 +1733,12 @@ Cohesion: 0.15
 Nodes (20): Ae(), Animation(), ce(), $d(), Da(), ee(), he(), ka() (+12 more)
 
 ### Community 299 - "Chart Scrub Readout"
-Cohesion: 0.12
-Nodes (14): Chart Scrub Readout, Critical Constraints, How It Works, Recipe, See also, Values, Variations, Critical Constraints (+6 more)
+Cohesion: 0.08
+Nodes (22): Chart Scrub Readout, Critical Constraints, How It Works, Recipe, See also, Values, Variations, Counting with Dynamic Scale (+14 more)
 
 ### Community 300 - "audio-duck.mjs"
-Cohesion: 0.20
-Nodes (14): escapeRegExp(), fmt(), readBaseVolume(), run(), { values: args }, duckKeyframes(), finiteOr(), mergeIntervals() (+6 more)
+Cohesion: 0.15
+Nodes (13): act: one goal, Agent steps, assert, waitFor, extract: one question, Beyond the built-in agent, Budgets and cost, Choose an agent, Configure a model, In CI (+5 more)
 
 ### Community 301 - "cube-build.mjs"
 Cohesion: 0.28
@@ -1714,8 +1749,8 @@ Cohesion: 0.19
 Nodes (15): ADJUST_LIMITS, analyzeMediaGrade(), average(), clamp(), formatMeasuredNote(), IMAGE_EXT, parseMediaTreatmentSignalStats(), probeMedia() (+7 more)
 
 ### Community 303 - "transcribe.mjs"
-Cohesion: 0.16
-Nodes (12): resolveNpxInvocation(), envWithNpxCli, WHISPER_ARGV, WHISPER_OPTS, mergeTokensToWords(), atomicWrite(), inputPath, outPath (+4 more)
+Cohesion: 0.14
+Nodes (14): arg(), resolveSpawnCommand(), resolveNpxInvocation(), envWithNpxCli, WHISPER_ARGV, WHISPER_OPTS, mergeTokensToWords(), atomicWrite() (+6 more)
 
 ### Community 304 - "The 10 moves"
 Cohesion: 0.11
@@ -1734,8 +1769,8 @@ Cohesion: 0.22
 Nodes (14): adoptExistingAssets(), AUDIO_EXT, findExistingAsset(), IMAGE_EXT, inferType(), scanExistingAssets(), cleanup(), drop() (+6 more)
 
 ### Community 308 - "candidates.mjs"
-Cohesion: 0.21
-Nodes (10): formatCandidates(), listCandidates(), meta(), rankScope(), shape(), MATCH_STOPWORDS, matchTokens(), tokenOverlap() (+2 more)
+Cohesion: 0.19
+Nodes (12): findGlobalBySha(), readGlobalManifest(), formatCandidates(), listCandidates(), meta(), rankScope(), shape(), MATCH_STOPWORDS (+4 more)
 
 ### Community 309 - "captions.mjs"
 Cohesion: 0.22
@@ -1754,8 +1789,8 @@ Cohesion: 0.10
 Nodes (12): Consuming it, Design Spec — `frame.md` / `design.md`, Resolving which spec to read, Starting from a preset (optional), What `frame.md` is, Color Presence, Density, Frame Composition (+4 more)
 
 ### Community 313 - "heygen.mjs"
-Cohesion: 0.16
-Nodes (13): argv, dur, output, positional, HEYGEN_CLI_SOURCE_HEADERS, heygenAuthHeaders(), heygenAuthMethod(), heygenCredential() (+5 more)
+Cohesion: 0.15
+Nodes (14): argv, dur, output, positional, HEYGEN_CLI_SOURCE_HEADERS, heygenAuthHeaders(), heygenAuthMethod(), heygenCredential() (+6 more)
 
 ### Community 314 - "storyboard.mjs"
 Cohesion: 0.19
@@ -1798,8 +1833,8 @@ Cohesion: 0.12
 Nodes (15): Cut / trim: keep a slice, Ducking (declare in-composition / bake for export), Exact error-diffusion dither, Generate: images (local first, cloud upsell), Generate: video (`resolve --type video`, HeyGen avatar first), HEVC / H.265 sources, Image-to-video (animate any still into a talking clip), Media operations: agent guidance (+7 more)
 
 ### Community 324 - "probeSpecs"
-Cohesion: 0.15
-Nodes (13): buildArgv(), selectModel(), fill(), runLocalModel(), strongCpu, tiny, ltxVideoGenerate(), fittingSpecs (+5 more)
+Cohesion: 0.10
+Nodes (26): SKILL, buildArgv(), CAPABILITIES, describeModelLadder(), listModels(), meetsSpecs(), MODELS, rankedByPreference() (+18 more)
 
 ### Community 325 - "Part 1 — The Seam Law"
 Cohesion: 0.12
@@ -1858,8 +1893,8 @@ Cohesion: 0.14
 Nodes (13): A. Content scene (default), B. Host media + main-timeline driver (one pattern for `<video>`/`<audio>`), C. Multi-scene merge, Composition Patterns, D. Audio at root, reactive visual inside, Editing Existing Projects, Modular Orchestrator Pattern, Naming Conventions (+5 more)
 
 ### Community 339 - "frame-packets-core.mjs"
-Cohesion: 0.05
-Nodes (34): buildFramePackets(), CONFIG, SKILL_DIR, buildFramePackets(), CONFIG, SKILL_DIR, buildFramePackets(), buildRolePayload() (+26 more)
+Cohesion: 0.27
+Nodes (12): buildFramePackets(), buildRolePayload(), citedRules(), escapeRegExp(), field(), flag(), frameId(), knownRuleIds() (+4 more)
 
 ### Community 340 - "Motion Principles"
 Cohesion: 0.14
@@ -1874,8 +1909,8 @@ Cohesion: 0.14
 Nodes (13): Categories — split by the search decision, Design notes (maintainers — execution does not read this), Flow, motion-graphics — dispatch entry, Prerequisites, Resume table, Step 0 — Initialize, Step 1 — Plan (subagent: Director Part 1) (+5 more)
 
 ### Community 343 - "ReclamoView.vue"
-Cohesion: 0.09
-Nodes (18): contactoOptions, emit, errors, formData, handleSubmit(), props, tiposInconveniente, urgencias (+10 more)
+Cohesion: 0.15
+Nodes (9): closeSignatureModal(), formSubmitted, handleSignatureSave(), isDark, isSignatureModalVisible, isSubmitting, signatureBlob, signaturePreviewUrl (+1 more)
 
 ### Community 344 - "align-captions.mjs"
 Cohesion: 0.19
@@ -1926,8 +1961,8 @@ Cohesion: 0.15
 Nodes (13): Composition root, Distributed rendering, Fonts, Lottie, Media, Parameters, React patterns, Reading this table (+5 more)
 
 ### Community 356 - "Cinematic mode (pure embed) — one engine, six DNAs"
-Cohesion: 0.09
-Nodes (20): Adding a DNA, Authoring, Category lock (deliveries field, enforced by the compilers), Climax placement — the lockup is the default, NOT the only composition, Climax selection — what earns the promotion, DNA registry — pick a visual language, not a preset, fx fields (hero block) the engine understands, How to pick (agent) (+12 more)
+Cohesion: 0.17
+Nodes (9): Adding a DNA, Cinematic mode (pure embed) — one engine, six DNAs, What the engine generates (never author these), What you DON'T do, Workflow, How to use with fresh-eyes review, Per register, The five positive checks (run on the preview sheet, after the failure checks) (+1 more)
 
 ### Community 357 - "THEME mode — composed visual constitutions"
 Cohesion: 0.17
@@ -1954,8 +1989,8 @@ Cohesion: 0.17
 Nodes (12): All types, Caption blocks, Contributing a Block or Component to the Registry, Quality Gate, Step 1: Clarify, Step 2: Scaffold, Step 3: Build, Step 4: Validate (+4 more)
 
 ### Community 363 - "locate.mjs"
-Cohesion: 0.18
-Nodes (6): [cmd, ...rest], font(), gridFilters(), opt, out(), pos
+Cohesion: 0.15
+Nodes (12): A complete file, Actions, app, expect, Fixtures, Habits, Locators, Reads (+4 more)
 
 ### Community 364 - "r"
 Cohesion: 0.24
@@ -1979,7 +2014,7 @@ Nodes (12): Ao(), cb(), cc(), ga(), gb(), ha(), hb(), r() (+4 more)
 
 ### Community 371 - "DNA registry — pick a visual language, not a preset"
 Cohesion: 0.02
-Nodes (88): activeAsignadoMonto, activeCirugias, activeErpLiquidaciones, activeErpMatchItem, activeFile, activeFileId, activeMainTab, activeSaldoPendiente (+80 more)
+Nodes (90): activeAsignadoMonto, activeCirugias, activeErpLiquidaciones, activeErpMatchItem, activeFile, activeFileId, activeMainTab, activeSaldoPendiente (+82 more)
 
 ### Community 373 - "Figma → HyperFrames"
 Cohesion: 0.18
@@ -2014,8 +2049,8 @@ Cohesion: 0.18
 Nodes (10): Background Removal, Canonical 3-layer template (plate + content + cutout), Compositing patterns — pick the right one, Device (`--device`), Layer separation (`--background-output`), Output Format, Quality (`--quality`), Text-behind-subject pattern (two non-obvious rules) (+2 more)
 
 ### Community 381 - "sfx.mjs"
-Cohesion: 0.29
-Nodes (7): HERE, sfxLibDir, downloadTo(), searchSounds(), r3(), resolveSfx(), slug()
+Cohesion: 0.20
+Nodes (9): name, private, scripts, build, dev, preview, test:e2e, type (+1 more)
 
 ### Community 382 - "seam-stamp.mjs"
 Cohesion: 0.18
@@ -2102,8 +2137,8 @@ Cohesion: 0.20
 Nodes (9): Avoid, Basic Pattern, Composition Duration, Contract, Credits And References, Good Uses, Stagger Pattern, Validation (+1 more)
 
 ### Community 403 - "Brief contract"
-Cohesion: 0.20
-Nodes (9): 1. Run shape, 2. Shared fields, 3. Question protocol, Brief contract, Contents, Gate behavior, Remembered defaults, Signals and persistence (+1 more)
+Cohesion: 0.50
+Nodes (4): 1. Run shape, Gate behavior, Signals and persistence, Studio comments
 
 ### Community 404 - "HyperFrames Tailwind"
 Cohesion: 0.20
@@ -2122,8 +2157,8 @@ Cohesion: 0.33
 Nodes (8): codexGeneratedDir(), codexImageGenerate(), codexRun(), codexUnavailableReason(), freshestGeneratedImage(), imageGenFlag(), NEW_CLI, OLD_CLI
 
 ### Community 408 - "transcript-cut.mjs"
-Cohesion: 0.40
-Nodes (9): cutSegment(), encodeArgsFor(), escapeConcatPath(), fmt(), probeDuration(), round3(), run(), sumDurations() (+1 more)
+Cohesion: 0.29
+Nodes (7): Context-Sensitive Cursor, Critical Constraints, How It Works, Recipe, See also, Values, Variations
 
 ### Community 409 - "Tween"
 Cohesion: 0.27
@@ -2154,8 +2189,8 @@ Cohesion: 0.27
 Nodes (10): _assertThisInitialized(), ic(), ta(), Timeline(), Tween(), w(), x(), xa() (+2 more)
 
 ### Community 416 - "FormularioMedicoReclamo.vue"
-Cohesion: 0.22
-Nodes (18): dedupe(), emptyFile(), isRecord(), mergedPreferences(), PREFERENCE_KEYS, preferenceKeyFor(), projectPrefsPath(), readPrefsFile() (+10 more)
+Cohesion: 0.18
+Nodes (11): Adding a DNA, Authoring, Category lock (deliveries field, enforced by the compilers), Climax placement — the lockup is the default, NOT the only composition, Climax selection — what earns the promotion, DNA registry — pick a visual language, not a preset, fx fields (hero block) the engine understands, How to pick (agent) (+3 more)
 
 ### Community 417 - "Caption Template — Anatomy (the shared engine)"
 Cohesion: 0.22
@@ -2170,7 +2205,7 @@ Cohesion: 0.22
 Nodes (8): Defaults, Easing, Easing, Stagger, and Function-Based Values, Easing Vocabulary (character & mood), Function-Based Values, gsap.matchMedia (preview only), Spring Eases (baked physics, seek-safe), Stagger
 
 ### Community 420 - "Dynamic Content Sequencing"
-Cohesion: 0.22
+Cohesion: 0.25
 Nodes (8): Accelerating cadence (geometric hold decay), Critical Constraints, Dynamic Content Sequencing, How It Works, Recipe, See also, Values, Variations
 
 ### Community 421 - "Motion-Blur Streak"
@@ -2198,8 +2233,8 @@ Cohesion: 0.22
 Nodes (8): Agent conventions, Development loop, HyperFrames CLI, Read the matching reference before running a command, Render choices, Studio-directed edits, Sub-composition smoke test, Two different preview surfaces
 
 ### Community 427 - "Storyboard format — `STORYBOARD.md` + parsed manifest"
-Cohesion: 0.22
-Nodes (8): Example, Frame comments — `.hyperframes/frame-comments.json`, Frontmatter (global direction), Notes, Parsed manifest, Per-frame sections, `SCRIPT.md` (out of scope here), Storyboard format — `STORYBOARD.md` + parsed manifest
+Cohesion: 0.20
+Nodes (14): escapeRegExp(), fmt(), readBaseVolume(), run(), { values: args }, duckKeyframes(), finiteOr(), mergeIntervals() (+6 more)
 
 ### Community 428 - "Audio-Reactive Animation"
 Cohesion: 0.22
@@ -2223,7 +2258,7 @@ Nodes (7): CENTER, COUNTRIES, __dirname, framesDir, MARGIN, N, IMPORTANT: tileSi
 
 ### Community 433 - "workflow-guardrails.test.mjs"
 Cohesion: 0.05
-Nodes (41): abrirModalNota(), activeNotaFicha, actualizando, actualizarLoteEnVivo(), allLoaded, assetsLoaded, cerrarModalNota(), deselectedCount (+33 more)
+Nodes (35): abrirModalNota(), activeNotaFicha, actualizando, allLoaded, assetsLoaded, deselectedCount, displayedFichas, fetchLote() (+27 more)
 
 ### Community 434 - "Parameter translation: Zod schemas, defaultProps, calculateMetadata"
 Cohesion: 0.22
@@ -2246,8 +2281,8 @@ Cohesion: 0.22
 Nodes (8): name, private, scripts, check, dev, publish, render, type
 
 ### Community 439 - "resolveSpawnCommand"
-Cohesion: 0.36
-Nodes (5): arg(), resolveSpawnCommand(), localTtsGenerate(), probeDurationSeconds(), envWithNpxCli
+Cohesion: 0.47
+Nodes (3): localTtsGenerate(), probeDurationSeconds(), envWithNpxCli
 
 ### Community 440 - "frame-packets.mjs"
 Cohesion: 0.05
@@ -2270,8 +2305,8 @@ Cohesion: 0.25
 Nodes (7): Avatar Cloud Network, Critical Constraints, How It Works, Recipe, See also, Values, Variations
 
 ### Community 445 - "Card Morph Anchor"
-Cohesion: 0.29
-Nodes (7): Control-Target Sync, Critical Constraints, How It Works, Recipe, See also, Values, Variations
+Cohesion: 0.19
+Nodes (15): clearAllShapes(), drawArrow(), drawArrowPreview(), drawCircle(), drawCirclePreview(), drawPencil(), drawPencilPreview(), drawText() (+7 more)
 
 ### Community 446 - "Coordinate Target Zoom"
 Cohesion: 0.25
@@ -2318,16 +2353,20 @@ Cohesion: 0.25
 Nodes (7): 1. Install the block, 2. Wire into index.html, 3. Lint and preview, 4. Customize (optional), Scenario, Steps, Worked Example: Adding a Block
 
 ### Community 457 - "SKILL.md"
-Cohesion: 0.22
+Cohesion: 0.29
 Nodes (5): Caption Template, Component Template, Contribute Templates, registry-item.json Templates, VFX Template
 
 ### Community 458 - "Registry discovery"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (7): Available items, Components, Item manifest fields, Read the registry manifest as a fallback, Reading an item's manifest, Registry discovery, Use the catalog command first
 
 ### Community 459 - "Background music (BGM)"
 Cohesion: 0.25
 Nodes (7): Background music (BGM), Driving it from the request, Failure modes, HeyGen retrieval (default), Local generation (fallback) — Lyria → MusicGen, Lyria knobs (direct recipe use), Mood inference (the generate prompt)
+
+### Community 460 - "heygen-video-provider.test.mjs"
+Cohesion: 0.22
+Nodes (9): emit, endDate, filteredLiquidaciones, { generarReportePagos }, handleGenerar(), props, selectedPeriod, startDate (+1 more)
 
 ### Community 461 - "Motion-Graphics Builder"
 Cohesion: 0.25
@@ -2358,8 +2397,8 @@ Cohesion: 0.25
 Nodes (8): After Effects → Lottie limitations, Asset handling, Loop behavior, Lottie source isn't actually translation-blocking, Lottie translation: @remotion/lottie → HF lottie adapter, Multiple Lottie animations, Pattern, Performance note
 
 ### Community 469 - "RatingChart.vue"
-Cohesion: 0.25
-Nodes (6): chartData, chartOptions, countsList, hasData, props, totalVotes
+Cohesion: 0.38
+Nodes (6): closeModal(), emit, estadosQueja, formData, handleSave(), props
 
 ### Community 470 - "HyperFrames Composition Project"
 Cohesion: 0.25
@@ -2410,20 +2449,20 @@ Cohesion: 0.29
 Nodes (7): 3D Page Scroll, Critical Constraints, How It Works, Recipe, See also, Values, Variations
 
 ### Community 482 - "Anchored Layout Expand"
-Cohesion: 0.29
-Nodes (7): Counting with Dynamic Scale, Critical Constraints, How It Works, Recipe, See also, Values, Variations
+Cohesion: 0.20
+Nodes (10): Done when, Environment variables the runner reads, Let the runner start the app, Mobile targets, Requirements, Scaffold, Setting up e2e, Subscriptions and API keys (+2 more)
 
 ### Community 483 - "Two-Phase Camera Cursor Tracking"
-Cohesion: 0.29
-Nodes (7): Critical Constraints, How It Works, Recipe, See also, Two-Phase Camera Cursor Tracking, Values, Variations
+Cohesion: 0.20
+Nodes (9): 1. Visión General y Principio de Evolución Segura, 2. Fases de Implementación, 3. Desglose Detallado por Fase, 4. Estrategia de Rollback y Desactivación de Emergencia, Fase 0: Preparación y Blindaje de Base de Datos, Fase 1: API de Solo Lectura (Read-Only), Fase 2: Escritura Controlada (Ingesta de Cirugías), Fase 3: Webhooks Asíncronos (+1 more)
 
 ### Community 484 - "Center-Outward Expansion"
 Cohesion: 0.29
 Nodes (7): Center-Outward Expansion, Critical Constraints, How It Works, Recipe, See also, Values, Variations
 
 ### Community 485 - "Context-Sensitive Cursor"
-Cohesion: 0.29
-Nodes (7): Context-Sensitive Cursor, Critical Constraints, How It Works, Recipe, See also, Values, Variations
+Cohesion: 0.24
+Nodes (9): contactoOptions, emit, errors, formData, handleSubmit(), props, tiposInconveniente, urgencias (+1 more)
 
 ### Community 486 - "Control-Target Sync"
 Cohesion: 0.06
@@ -2437,9 +2476,9 @@ Nodes (31): cancelTextPrompt(), canvasContainerRef, colorPalette, commitTextProm
 Cohesion: 0.29
 Nodes (7): Critical Constraints, Depth-of-Field Blur (Selective Focus / Rack Focus), How It Works, Recipe, See also, Values, Variations
 
-### Community 489 - "Depth Scatter ↔ Assemble"
-Cohesion: 0.29
-Nodes (7): Critical Constraints, Depth Scatter ↔ Assemble, How It Works, Recipe, See also, Values, Variations
+### Community 489 - "Card Morph Anchor"
+Cohesion: 0.25
+Nodes (8): Card Morph Anchor, Critical Constraints, How It Works, Morph channels, Recipe, See also, Values, Variations
 
 ### Community 490 - "Orbit with 3D Entry"
 Cohesion: 0.29
@@ -2458,8 +2497,8 @@ Cohesion: 0.29
 Nodes (6): Animation Runtime Contract, Determinism, Animation Runtime, and Layout, Determinism Rules, Duration Contract For Non-GSAP Runtimes, Layout Contract, Why This Matters
 
 ### Community 494 - "Frame worker — core contract (shared by the narrative video workflows)"
-Cohesion: 0.50
-Nodes (4): emit, searchContainer, selectResult(), showResults
+Cohesion: 0.26
+Nodes (12): buildComprobanteWhatsAppUrl(), extractValidEmails(), formatCurrency(), formatDateStr(), getOrGenerateInstrumentadorToken(), isValidEmail(), notificarComprobanteAInstrumentador(), notificarLoteComprobantes() (+4 more)
 
 ### Community 495 - "Tracks and Clips"
 Cohesion: 0.29
@@ -2470,7 +2509,7 @@ Cohesion: 0.29
 Nodes (6): Pitch round — the intent layer's divergent step, Presenting the round, The decision map — "I don't know anything about video", The gate, alone — autonomous runs, The sampling gate — internal, always, When it runs
 
 ### Community 497 - "Wiring Blocks"
-Cohesion: 0.33
+Cohesion: 0.29
 Nodes (6): Basic wiring, Multiple blocks, Positioning blocks, Required attributes, Timeline coordination, Wiring Blocks
 
 ### Community 498 - "HyperFrames Registry"
@@ -2501,9 +2540,9 @@ Nodes (6): Accent graphics (not text), Emphasis (in place, often on a beat), Ent
 Cohesion: 0.29
 Nodes (7): Asset treatments — weaving user media onto the beat spine, `beat_cut` — one clip per anchor (only on a `beat_cut` frame), `bg_under_text` — clip dimmed behind a template/free group, Deferred hook (not v1), `ken_burns` — slow push on one clip (fits a `phrase_flow` frame), Rules, The three treatments
 
-### Community 506 - "Code vocabulary — the `code-*` animation blocks"
+### Community 506 - "RecordWeeklyScoreModal.vue"
 Cohesion: 0.29
-Nodes (6): Code vocabulary — the `code-*` animation blocks, Install + use, PR beat → block cheat-sheet, Showing behavior — the mechanism beat (not a `code-*` block), The animation blocks, The `code-snippet-*` theme family (standalone, not palettes)
+Nodes (7): emit, formData, handleSubmit(), initialFormData, isSubmitting, props, toast
 
 ### Community 507 - "frame-packets.mjs"
 Cohesion: 0.06
@@ -2522,8 +2561,8 @@ Cohesion: 0.29
 Nodes (7): The lint output already includes recommendations, The recommendation message, What the interop pattern actually does, When NOT to bow out: warnings only, When the source has BOTH blockers AND warnings, When to bow out: the runtime interop pattern, When to recommend interop
 
 ### Community 511 - "GestionReclamoModal.vue"
-Cohesion: 0.38
-Nodes (6): closeModal(), emit, estadosQueja, formData, handleSave(), props
+Cohesion: 0.50
+Nodes (4): emit, searchContainer, selectResult(), showResults
 
 ### Community 512 - "Captions Overlay Doctrine"
 Cohesion: 0.33
@@ -2553,9 +2592,9 @@ Nodes (5): Boundaries, Design truth, Frame worker — general-video delta, Outpu
 Cohesion: 0.33
 Nodes (5): Effect names — vocabulary (do NOT use this as the implementation source), How to use it, In the storyboard, Text Effects — Reference, When you don't need the upstream skill
 
-### Community 519 - "Sine Wave Loop (subtle jitter / bounded ambient)"
-Cohesion: 0.33
-Nodes (6): Critical Constraints, Recipe, See also, Sine Wave Loop (subtle jitter / bounded ambient), Values, Variations
+### Community 519 - "Control-Target Sync"
+Cohesion: 0.29
+Nodes (7): Control-Target Sync, Critical Constraints, How It Works, Recipe, See also, Values, Variations
 
 ### Community 520 - "animation-map.test.mjs"
 Cohesion: 0.33
@@ -2770,8 +2809,8 @@ Cohesion: 0.08
 Nodes (25): codigos, currentPage, dictionaryEntries, familias, fetchCodigos(), filteredCodigos, filterEstado, filterFamilia (+17 more)
 
 ### Community 575 - "Frame worker — product-launch delta"
-Cohesion: 0.40
-Nodes (4): Cross-frame handoffs, Frame worker — product-launch delta, Placing candidates (product-launch constraint), Your `focal:` / `roles:` — real captured media
+Cohesion: 0.60
+Nodes (4): emit, filters, handleApply(), handleClear()
 
 ### Community 576 - "Tier 1 — title-card-fade"
 Cohesion: 0.40
@@ -2790,12 +2829,12 @@ Cohesion: 0.40
 Nodes (5): kb(), ob(), ra(), rb(), Za()
 
 ### Community 581 - "AutocompleteSearch.vue"
-Cohesion: 0.11
-Nodes (23): compiledHtml, copiedHtml, handleSendTestEmail(), isSendingTest, pacientesList, previewDevice, props, rawPacientes (+15 more)
+Cohesion: 0.08
+Nodes (18): compiledHtml, copiedHtml, isSendingTest, pacientesList, previewDevice, props, rawPacientes, templateType (+10 more)
 
 ### Community 582 - "QuejasFilterBar.vue"
-Cohesion: 0.60
-Nodes (4): emit, filters, handleApply(), handleClear()
+Cohesion: 0.27
+Nodes (10): xlsx, capitalizeName(), copyFullInvitationMessage(), copyNotificationInvite(), copyPermanentLink(), getOrCreateToken(), handleExport(), openPortalDirect() (+2 more)
 
 ### Community 583 - "ImportInstrumentadoresModal.vue"
 Cohesion: 0.08
@@ -2870,8 +2909,8 @@ Cohesion: 0.50
 Nodes (4): key-press, description, duration, file
 
 ### Community 602 - "notification"
-Cohesion: 0.10
-Nodes (29): notification, description, duration, file, emailAddress, emailEnabled, emit, enablePushNotifications() (+21 more)
+Cohesion: 0.15
+Nodes (10): dateTimeFormatter, errorMsg, isLoading, logisticaData, logisticaMovimientos, pagoData, pdfHistory, props (+2 more)
 
 ### Community 603 - "ping"
 Cohesion: 0.50
@@ -2931,19 +2970,19 @@ Nodes (4): ja(), Lc(), Nc(), ub()
 
 ### Community 704 - "saveDraftDebounced"
 Cohesion: 0.12
-Nodes (25): allowAllDuplicatesProcessing(), allowDuplicateProcessing(), autoMatchSurgeriesForFile(), base64ToBlob(), checkDuplicateTransfer(), clearAllFiles(), computeFileHash(), confirmarLoteAutomatico() (+17 more)
+Nodes (22): findExactSurgerySubset(), autoMatchSurgeriesForFile(), base64ToBlob(), checkDuplicateTransfer(), cleanDni(), cleanStr(), computeFileHash(), confirmarLoteAutomatico() (+14 more)
 
 ### Community 705 - "DISTRICORR — Padrón consolidado de Cajas, Sets, Códigos y Artículos"
 Cohesion: 0.08
 Nodes (23): 1. Resumen, 2. Conteo físico del índice `CAJAS EN GENERAL CATEGORIZADO`, 3. Fuentes de detalle, 4. Catálogo consolidado de las fuentes de detalle, 5. Códigos que aparecen más de una vez en los catálogos de detalle, 6. Códigos presentes en detalle sin coincidencia exacta en ERP, 7. Padrón completo de artículos cargados en ERP, 8. Códigos ERP sin coincidencia exacta en los catálogos de detalle (+15 more)
 
 ### Community 706 - "SKILL.md"
-Cohesion: 0.09
-Nodes (18): abrirLoteActualizado(), emailList, emit, generandoLote, hoursOptions, loading, minutesOptions, newEmail (+10 more)
+Cohesion: 0.10
+Nodes (23): emailList, emit, enviarRecordatorioMarta(), fetchConfig(), fetchMartaImpagas(), formatShortDate(), generandoLote, hoursOptions (+15 more)
 
 ### Community 707 - "Watchers"
-Cohesion: 0.50
-Nodes (4): Flush Timing, watch, watchEffect, Watchers
+Cohesion: 0.29
+Nodes (7): Critical Constraints, Cursor Drag, How It Works, Recipe, See also, Values, Variations
 
 ### Community 708 - "ConfigurarAutomatizacionPagosModal.vue"
 Cohesion: 0.11
@@ -2954,8 +2993,8 @@ Cohesion: 0.12
 Nodes (14): activeTool, allOrders, displayOrders, emit, fetchOrders(), handleActionCompleted(), isLoading, latestBatchOrders (+6 more)
 
 ### Community 710 - "ConfigurarReporteCajasDevueltasModal.vue"
-Cohesion: 0.12
-Nodes (13): emailList, emit, hoursOptions, loading, minutesOptions, newEmail, props, saveConfig() (+5 more)
+Cohesion: 0.11
+Nodes (16): emailList, emit, hoursOptions, loading, minutesOptions, newEmail, props, saveConfig() (+8 more)
 
 ### Community 711 - "CajasDiccionarioModal.vue"
 Cohesion: 0.15
@@ -2964,10 +3003,6 @@ Nodes (15): editingId, emit, filteredEntries, filterGrupo, form, GRUPOS, handleS
 ### Community 712 - "MJML Interactive Components Reference"
 Cohesion: 0.13
 Nodes (14): mj-accordion, mj-accordion attributes, mj-accordion-text attributes, mj-accordion-title attributes, mj-carousel, mj-carousel attributes, mj-carousel-image attributes, mj-navbar (+6 more)
-
-### Community 713 - "redrawAll"
-Cohesion: 0.19
-Nodes (15): clearAllShapes(), drawArrow(), drawArrowPreview(), drawCircle(), drawCirclePreview(), drawPencil(), drawPencilPreview(), drawText() (+7 more)
 
 ### Community 714 - "ReporteDevolucionPDF.vue"
 Cohesion: 0.16
@@ -2994,8 +3029,8 @@ Cohesion: 0.25
 Nodes (10): copyImageToClipboard(), downloadImage(), drawArrowHead(), emit, formattedCode, labelCanvas, printLabel(), props (+2 more)
 
 ### Community 720 - "processExcelFile"
-Cohesion: 0.29
-Nodes (10): cleanText(), findExactSurgerySubset(), parsearComprobanteBancarioTexto(), parseImporteMonetario(), handleExcelUpload(), handleFileDrop(), handleFileInputChange(), isExcelFile() (+2 more)
+Cohesion: 0.31
+Nodes (10): cleanText(), isValidOperationNumber(), parsearComprobanteBancarioTexto(), parseImporteMonetario(), handleExcelUpload(), handleFileDrop(), handleFileInputChange(), isExcelFile() (+2 more)
 
 ### Community 721 - "ToolModificarMontosNotas.vue"
 Cohesion: 0.22
@@ -3021,9 +3056,9 @@ Nodes (8): Document Hierarchy, mj-body, mj-column, mj-group, mj-section, mj-wrap
 Cohesion: 0.25
 Nodes (6): emit, imagePages, pacientesList, props, toggleImgSize(), totalPages
 
-### Community 727 - "GlassModal.vue"
-Cohesion: 0.33
-Nodes (8): closeModal(), emit, handleBackdropClick(), handleEsc(), handleKeydown(), isVisible, maxWidthClass, props
+### Community 727 - "Counting with Dynamic Scale"
+Cohesion: 0.18
+Nodes (6): [cmd, ...rest], font(), gridFilters(), opt, out(), pos
 
 ### Community 728 - "MorphingTabs.vue"
 Cohesion: 0.25
@@ -3053,6 +3088,10 @@ Nodes (7): mj-button, mj-divider, mj-image, mj-spacer, mj-table, mj-text, MJML C
 Cohesion: 0.25
 Nodes (7): 1. Visión General, 2. Claves Criptográficas VAPID de Gestión IQ, 3. Pasos de Instalación en Supabase, 4. Flujo del Instrumentador, Guía Técnica: Notificaciones Web Push Remotas (VAPID) en Gestión IQ, Paso 1: Ejecutar la migración SQL en Supabase Editor, Paso 2: Desplegar la Edge Function
 
+### Community 735 - "NotificationsView.vue"
+Cohesion: 0.13
+Nodes (15): changePage(), emit, endItem, props, startItem, totalPages, currentPage, error (+7 more)
+
 ### Community 736 - "2026-09-11 — Separación Estricta de Reportes Automatizados (Single Responsibility)"
 Cohesion: 0.25
 Nodes (7): 2026-08-31 — Módulo de Conciliación de Transferencias (UX/UI y Persistencia), 2026-09-11 — Separación Estricta de Reportes Automatizados (Single Responsibility), Correcciones aplicadas y Patrones Detectados, Corrección recibida, Lessons Learned - Gestión IQ, Patrón detectado, Regla nueva
@@ -3074,16 +3113,16 @@ Cohesion: 0.29
 Nodes (3): emit, props, renderedMarkdown
 
 ### Community 741 - "ejecutarConfirmacionConciliacion"
-Cohesion: 0.33
-Nodes (7): confirmarConciliacion(), ejecutarConfirmacionConciliacion(), handleConfirmAllowZero(), handleConfirmExcludeZero(), openImputacionModal(), openInstrumentadorSearchModal(), sanitizeMatchedInstrumentador()
+Cohesion: 0.40
+Nodes (9): cutSegment(), encodeArgsFor(), escapeConcatPath(), fmt(), probeDuration(), round3(), run(), sumDurations() (+1 more)
 
 ### Community 742 - "Task: Pestaña de Trazabilidad Logística (Cajas Devueltas sin Ficha) y Reporte Automatizado por Email"
 Cohesion: 0.29
 Nodes (6): Archivos involucrados, Contexto, Plan, Resultado, Task: Pestaña de Trazabilidad Logística (Cajas Devueltas sin Ficha) y Reporte Automatizado por Email, Verificación
 
 ### Community 743 - "HyperFrames Creative"
-Cohesion: 0.33
-Nodes (5): Boundaries, HyperFrames Creative, Routing, Scripts, Workflow
+Cohesion: 0.39
+Nodes (5): flag(), main(), parsePrReference(), resolvePrToVideoProjectDir(), safeSegment()
 
 ### Community 744 - "Frame worker — PR-to-video delta"
 Cohesion: 0.33
@@ -3113,9 +3152,13 @@ Nodes (4): currentVersion, hasUpdate, newVersion, useVersionCheck()
 Cohesion: 0.40
 Nodes (5): addCirugiaToPatients(), fetchRecentGuides(), generateAndPreviewPDF(), removePatient(), syncFormSummaryWithPatients()
 
-### Community 754 - "isSurgeryMatch"
-Cohesion: 0.67
-Nodes (3): cleanDni(), cleanStr(), isSurgeryMatch()
+### Community 753 - "EmailEnvioExitosoModal.vue"
+Cohesion: 0.25
+Nodes (5): e2e: agentic end-to-end tests in TypeScript, Feedback, Rules, Topics, Workflow
+
+### Community 754 - "heygen-search.mjs"
+Cohesion: 0.29
+Nodes (7): Critical Constraints, Depth Scatter ↔ Assemble, How It Works, Recipe, See also, Values, Variations
 
 ### Community 755 - "formatDate"
 Cohesion: 0.67
@@ -3133,24 +3176,132 @@ Nodes (3): checkEnviadoForDate(), formatDate(), moverBorradorAHoy()
 Cohesion: 0.67
 Nodes (3): onEntregaSearchInput(), openBuscarEntregasModal(), searchEntregasPendientes()
 
+### Community 767 - "Running a bug bash"
+Cohesion: 0.22
+Nodes (9): 1. Prepare, 2. Plan charters, 3. Fan out, 4. Merge, 5. Triage, 6. Verify, 7. Report, Rules (+1 more)
+
+### Community 768 - "generarLoteOperativoActualizado"
+Cohesion: 0.25
+Nodes (9): abrirLoteActualizado(), generarLoteOperativoActualizado(), actualizarLoteEnVivo(), cerrarModalNota(), eliminarNota(), error, guardarNota(), toggleOmitirRapido() (+1 more)
+
+### Community 769 - "frame-packets.mjs"
+Cohesion: 0.29
+Nodes (3): buildFramePackets(), CONFIG, SKILL_DIR
+
+### Community 770 - "Video Composition"
+Cohesion: 0.29
+Nodes (7): Critical Constraints, Discrete Text Sequence, How It Works, Recipe, See also, Values, Variations
+
+### Community 771 - "frame-packets.mjs"
+Cohesion: 0.29
+Nodes (5): buildFramePackets(), CONFIG, SKILL_DIR, sourceExcerpt(), validateFrame()
+
+### Community 772 - "heygen-video-provider.test.mjs"
+Cohesion: 0.29
+Nodes (7): Critical Constraints, How It Works, Multi-Cursor Choreography, Recipe, See also, Values, Variations
+
+### Community 773 - "NewInstrumentadorModal.vue"
+Cohesion: 0.29
+Nodes (7): emit, formData, handleSubmit(), initialFormData, isSubmitting, props, toast
+
+### Community 774 - "frame-packets.mjs"
+Cohesion: 0.33
+Nodes (3): buildFramePackets(), CONFIG, SKILL_DIR
+
+### Community 775 - "PaymentDetailModal.vue"
+Cohesion: 0.29
+Nodes (3): close(), emit, props
+
+### Community 777 - "ImportInstrumentadoresModal.vue"
+Cohesion: 0.33
+Nodes (5): emit, file, isProcessing, processFile(), toast
+
+### Community 778 - "frame-packets.mjs"
+Cohesion: 0.33
+Nodes (3): buildFramePackets(), CONFIG, SKILL_DIR
+
+### Community 779 - "Debugging a failing run"
+Cohesion: 0.29
+Nodes (6): Debugging a failing run, Error codes, Flaky tests, Is it the app?, Read the failure, Tools
+
+### Community 780 - "Exploring without a test"
+Cohesion: 0.29
+Nodes (6): Exploring without a test, Flags, Reading the result, Start signed in, What a run does, When it does not fit
+
+### Community 781 - "Running tests"
+Cohesion: 0.29
+Nodes (6): Commands, Continuous integration, Exit codes, Output, Running tests, The replay cache
+
+### Community 782 - "getSurgeryDate"
+Cohesion: 0.48
+Nodes (7): getSurgeryDate(), isCurrentMonthSurgery(), isInSelectedKpiPeriod(), isLast30DaysSurgery(), isLast60DaysSurgery(), isLast90DaysSurgery(), isPreviousMonthSurgery()
+
+### Community 783 - "Sine Wave Loop (subtle jitter / bounded ambient)"
+Cohesion: 0.33
+Nodes (6): Critical Constraints, Recipe, See also, Sine Wave Loop (subtle jitter / bounded ambient), Values, Variations
+
+### Community 784 - "Driving the app over MCP"
+Cohesion: 0.33
+Nodes (5): Driving the app over MCP, Rules, Setup, Tools, Workflow
+
+### Community 785 - "preflight.mjs"
+Cohesion: 0.60
+Nodes (3): hasCliCommand(), main(), runCliPreflight()
+
+### Community 786 - "Code vocabulary — the `code-*` animation blocks"
+Cohesion: 0.29
+Nodes (6): Code vocabulary — the `code-*` animation blocks, Install + use, PR beat → block cheat-sheet, Showing behavior — the mechanism beat (not a `code-*` block), The animation blocks, The `code-snippet-*` theme family (standalone, not palettes)
+
+### Community 787 - "index.ts"
+Cohesion: 0.33
+Nodes (3): corsHeaders, mapTipoMovimiento(), VALID_TIPOS_MOVIMIENTO
+
+### Community 788 - "hasMissingAmount"
+Cohesion: 0.50
+Nodes (4): getRealAmount(), hasAmountField(), hasMissingAmount(), hasPositiveAmount()
+
+### Community 791 - "error"
+Cohesion: 0.67
+Nodes (3): error, handleConfirmRegularizacion(), registrarPago()
+
+### Community 797 - "Frame worker — faceless-explainer delta"
+Cohesion: 0.33
+Nodes (5): Boundaries, HyperFrames Creative, Routing, Scripts, Workflow
+
+### Community 798 - "Frame worker — product-launch delta"
+Cohesion: 0.40
+Nodes (4): Cross-frame handoffs, Frame worker — product-launch delta, Placing candidates (product-launch constraint), Your `focal:` / `roles:` — real captured media
+
+### Community 801 - "fetchInstrumentadores"
+Cohesion: 0.67
+Nodes (3): fetchInstrumentadores(), handleUpdate(), setDefaultDates()
+
+### Community 804 - "close"
+Cohesion: 0.47
+Nodes (6): cancelDelete(), cancelEdit(), close(), confirmDelete(), emit, saveChanges()
+
+### Community 805 - "./EditableField.vue"
+Cohesion: 0.50
+Nodes (3): ./EditableField.vue, displayValue, props
+
 ## Knowledge Gaps
-- **4942 isolated node(s):** `argv`, `outFile`, `tail`, `script`, `stream` (+4937 more)
+- **5101 isolated node(s):** `argv`, `outFile`, `tail`, `script`, `stream` (+5096 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **133 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **139 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `fetchInstrumentadores()` connect `InstrumentadoresView.vue` to `bundled-sfx-provider.mjs`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
-- **Why does `score()` connect `bundled-sfx-provider.mjs` to `InstrumentadoresView.vue`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
-- **Why does `supabase` connect `NewInstrumentadorModal.vue` to `AdminView.vue`, `ReportEventsAndPdfs.vue`, `InformeSemanalSeguimientoView.vue`, `ActivitySummaryView.vue`, `IncidenciasView.vue`, `ReportDrawer.vue`, `PedidosEspecialesView.vue`, `FichaForm.vue`, `CrearOrdenDePagoView.vue`, `PagosDashboardView.vue`, `dependencies`, `AdminLayout.vue`, `InstrumentadoresView.vue`, `FichaView.vue`, `LogisticaControl.vue`, `PhotosGallery.vue`, `Sidebar.vue`, `NewIncidenceModal.vue`, `FileUpload.vue`, `copyPermanentLink`, `DividirOrdenDePago.vue`, `GestionPagosView.vue`, `HistorialPagosView.vue`, `ReporteDevolucionModal.vue`, `QuejasView.vue`, `Best practices for `computed``, `InstrumentadorUpload.vue`, `GenerateLinkModal.vue`, `ConfigView.vue`, `StatsView.vue`, `EstadisticasInstrumentadorModal.vue`, `ConsumoView.vue`, `Glob Import`, `AuthorizationModal.vue`, `EditInstrumentadorModal.vue`, `GestionPagoModal.vue`, `workflow-guardrails.test.mjs`, `NotificationsView.vue`, `NewSurgeryModal.vue`, `ToolCambiarComprobante.vue`, `frame-packets.mjs`, `CajasCodificacionTab.vue`, `Stat Bars & Fills`, `SKILL.md`, `ReportEventsAndPdfs.vue`, `ConfigurarAutomatizacionPagosModal.vue`, `CorrectionWorkspace.vue`, `ConfigurarReporteCajasDevueltasModal.vue`, `CajasDiccionarioModal.vue`, `ImportInstrumentadoresModal.vue`, `index.js`, `NewSurgeryModal.vue`, `Video Composition`, `AutocompleteSearch.vue`, `CajaKnowledgeModal.vue`, `GestionReclamoModal.vue`, `emit`, `jspdf`, `frame-packets.mjs`, `ToolModificarMontosNotas.vue`, `hasMissingAmount`, `CajaEditarCodigoModal.vue`, `addFiles`, `ReclamoView.vue`, `notification`, `copyPermanentLink`, `frame-packets.mjs`, `RecordWeeklyScoreModal.vue`, `DNA registry — pick a visual language, not a preset`, `frame-packets.mjs`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+- **Why does `fetchInstrumentadores()` connect `fetchInstrumentadores` to `bundled-sfx-provider.mjs`, `InstrumentadoresView.vue`?**
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Why does `score()` connect `bundled-sfx-provider.mjs` to `fetchInstrumentadores`?**
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Why does `supabase` connect `NewInstrumentadorModal.vue` to `AdminView.vue`, `ReportEventsAndPdfs.vue`, `InformeSemanalSeguimientoView.vue`, `ActivitySummaryView.vue`, `IncidenciasView.vue`, `NewInstrumentadorModal.vue`, `ReportDrawer.vue`, `PedidosEspecialesView.vue`, `FichaForm.vue`, `ImportInstrumentadoresModal.vue`, `CrearOrdenDePagoView.vue`, `PagosDashboardView.vue`, `dependencies`, `AdminLayout.vue`, `InstrumentadoresView.vue`, `FichaView.vue`, `LogisticaControl.vue`, `PhotosGallery.vue`, `Sidebar.vue`, `NewIncidenceModal.vue`, `FileUpload.vue`, `copyPermanentLink`, `DividirOrdenDePago.vue`, `GestionPagosView.vue`, `HistorialPagosView.vue`, `ReporteDevolucionModal.vue`, `QuejasView.vue`, `InstrumentadorUpload.vue`, `GenerateLinkModal.vue`, `ConfigView.vue`, `StatsView.vue`, `EstadisticasInstrumentadorModal.vue`, `ConsumoView.vue`, `Glob Import`, `AuthorizationModal.vue`, `EditInstrumentadorModal.vue`, `GestionPagoModal.vue`, `NotificationsView.vue`, `workflow-guardrails.test.mjs`, `NewSurgeryModal.vue`, `ToolCambiarComprobante.vue`, `frame-packets.mjs`, `CajasCodificacionTab.vue`, `Stat Bars & Fills`, `SKILL.md`, `ReportEventsAndPdfs.vue`, `ConfigurarAutomatizacionPagosModal.vue`, `CorrectionWorkspace.vue`, `ConfigurarReporteCajasDevueltasModal.vue`, `CajasDiccionarioModal.vue`, `ImportInstrumentadoresModal.vue`, `index.js`, `NewSurgeryModal.vue`, `getSurgeryDate`, `Video Composition`, `CajaKnowledgeModal.vue`, `GestionReclamoModal.vue`, `emit`, `jspdf`, `frame-packets.mjs`, `ToolModificarMontosNotas.vue`, `hasMissingAmount`, `CajaEditarCodigoModal.vue`, `ReclamoView.vue`, `notification`, `copyPermanentLink`, `frame-packets.mjs`, `NotificationsView.vue`, `Frame worker — core contract (shared by the narrative video workflows)`, `DNA registry — pick a visual language, not a preset`, `RecordWeeklyScoreModal.vue`, `frame-packets.mjs`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **What connects `argv`, `outFile`, `tail` to the rest of the system?**
-  _4961 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _5120 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `AdminView.vue` be split into smaller, more focused modules?**
-  _Cohesion score 0.07196969696969698 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06722689075630252 - nodes in this community are weakly interconnected._
 - **Should `ReportEventsAndPdfs.vue` be split into smaller, more focused modules?**
   _Cohesion score 0.029411764705882353 - nodes in this community are weakly interconnected._
 - **Should `InformeSemanalSeguimientoView.vue` be split into smaller, more focused modules?**

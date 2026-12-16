@@ -1,6 +1,35 @@
 <!-- src/views/AdminView.vue -->
 <template>
   <div class="p-2 sm:p-3.5 lg:p-4 2xl:p-5 min-h-screen">
+    <!-- Aviso Operativo Exclusivo /admin: Integración OSSUM COR -->
+    <div
+      v-if="showOssumBanner"
+      class="mb-3 p-3.5 sm:p-4 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70 shadow-2xs flex items-start justify-between gap-3"
+    >
+      <div class="flex items-start gap-2.5 text-xs text-indigo-950 dark:text-indigo-100 leading-relaxed">
+        <span class="text-base leading-none mt-0.5 shrink-0">🔗</span>
+        <div class="space-y-1">
+          <p class="font-extrabold text-indigo-900 dark:text-indigo-200">
+            Integración activa con OSSUM COR (desde el 01/12)
+          </p>
+          <p>
+            A partir de hoy las cirugías se traen directamente desde <strong>OSSUM COR</strong>, así que <strong>no es necesario crear una nueva cirugía manualmente</strong>, excepto que no exista (si sucede, consultá a soporte técnico: <strong>Junior</strong>).
+          </p>
+          <p class="text-[11px] text-indigo-800/90 dark:text-indigo-300/90">
+            📸 Recordá que también se pasan las imágenes de Gestión IQ para su visualización en <strong>OSSUM COR</strong>. ¿Tenés alguna propuesta o sugerencia? ¡Somos todo oídos!
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        @click="dismissOssumBanner"
+        class="shrink-0 px-2 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 rounded-lg transition-colors cursor-pointer"
+        title="Ocultar aviso"
+      >
+        ✕
+      </button>
+    </div>
+
     <FilterBar 
       @update-filters="applyFilters" 
       @export-lista="exportarListaPDF"
@@ -113,6 +142,19 @@ const isGenerateLinkModalVisible = ref(false);
 const selectedReporteForLink = ref(null);
 const isExporting = ref(false);
 const selectedReportes = ref(new Set());
+const showOssumBanner = ref(
+  typeof window !== 'undefined'
+    ? localStorage.getItem('giq_admin_ossum_banner_dismissed_v1') !== 'true'
+    : true
+);
+const dismissOssumBanner = () => {
+  showOssumBanner.value = false;
+  try {
+    localStorage.setItem('giq_admin_ossum_banner_dismissed_v1', 'true');
+  } catch {
+    // Ignorar error de localStorage
+  }
+};
 
 const toggleSelection = (reporteId) => {
   if (selectedReportes.value.has(reporteId)) {

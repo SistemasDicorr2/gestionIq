@@ -52,12 +52,24 @@
         </nav>
 
         <!-- Tarjetas de Información del Caso -->
-        <section class="mt-5">
+        <section class="mt-5 space-y-2.5">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <InfoCard label="Paciente" :value="reporte.paciente" :icon="UserIcon" />
             <InfoCard label="Médico" :value="reporte.medico" :icon="ClipboardDocumentCheckIcon" />
             <InfoCard label="Fecha" :value="formatDate(reporte.fecha_cirugia)" :icon="CalendarIcon" />
             <InfoCard label="Lugar" :value="reporte.lugar_cirugia" :icon="MapPinIcon" />
+          </div>
+
+          <div
+            v-if="reporte.material && String(reporte.material).trim()"
+            class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70"
+          >
+            <p class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              📦 Material Solicitado
+            </p>
+            <p class="mt-1 text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-pre-line">
+              {{ reporte.material }}
+            </p>
           </div>
         </section>
       </div>

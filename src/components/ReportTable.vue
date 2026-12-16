@@ -25,7 +25,16 @@
               :class="getRowClass(reporte)">
             <td class="table-cell">
               <div class="font-bold text-slate-900 dark:text-slate-100 max-w-[140px] lg:max-w-[170px] xl:max-w-[200px] 2xl:max-w-none truncate" :title="reporte.paciente">{{ reporte.paciente }}</div>
-              <div class="text-[10px] text-slate-500 dark:text-slate-400 font-mono font-semibold mt-0.5">ID: {{ reporte.id_cirugia || 'N/A' }}</div>
+              <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono font-semibold">ID: {{ reporte.id_cirugia || 'N/A' }}</span>
+                <span
+                  v-if="reporte.external_id"
+                  class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300"
+                  :title="`Sincronizado desde OSSUM COR (${reporte.external_id})`"
+                >
+                  🔗 OSSUM
+                </span>
+              </div>
               
               <!-- Mini-galería de Evidencias Cargadas (Vista Previa Rápida) -->
               <div v-if="reporte.evidencias && reporte.evidencias.length > 0" class="flex items-center gap-1.5 mt-2">

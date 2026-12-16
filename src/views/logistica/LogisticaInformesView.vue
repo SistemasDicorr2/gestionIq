@@ -40,6 +40,14 @@
       </div>
     </div>
 
+    <!-- Aviso de transición hacia OSSUM COR -->
+    <div class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/60 text-xs text-indigo-950 dark:text-indigo-200">
+      <span class="text-sm leading-none mt-0.5">🔗</span>
+      <p class="leading-relaxed">
+        <strong>Transición OSSUM COR:</strong> Desde el <strong>15/12/2026</strong> los nuevos informes diarios de Retiro y Entrega se generan directamente desde <strong>OSSUM COR</strong>. Usá este módulo para consultar el historial o cerrar retiros pendientes previos al corte.
+      </p>
+    </div>
+
     <!-- MODO OPERADOR LOGÍSTICA / VISTA PERSONAL (SUPERFICIE PRINCIPAL OPERATIVA) -->
     <template v-if="!isAdmin || adminScope === 'mine'">
       

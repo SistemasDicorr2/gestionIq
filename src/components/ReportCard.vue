@@ -5,7 +5,15 @@
     <!-- Encabezado con datos y estado -->
     <div class="flex justify-between items-start gap-2">
       <div class="min-w-0 flex-1">
-        <p class="font-bold text-lg text-gray-800 dark:text-slate-100 break-words leading-tight">{{ reporte.paciente }}</p>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <p class="font-bold text-lg text-gray-800 dark:text-slate-100 break-words leading-tight">{{ reporte.paciente }}</p>
+          <span
+            v-if="reporte.external_id"
+            class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300"
+          >
+            🔗 OSSUM
+          </span>
+        </div>
         <p class="text-sm text-gray-600 dark:text-slate-300 mt-0.5">{{ reporte.medico }}</p>
         <p v-if="reporte.instrumentador_completado" class="text-xs text-gray-500 dark:text-slate-400 mt-1 truncate">
           <span class="font-medium">Completado por:</span> {{ reporte.instrumentador_completado }}

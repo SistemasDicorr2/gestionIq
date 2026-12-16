@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, x-api-key, idempotency-key, content-type",
-  "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, OPTIONS",
 };
 
 const APP_BASE_URL = "https://gestion-iq-districorr.vercel.app";
@@ -175,6 +175,15 @@ serve(async (req: Request) => {
         ? String(body.instrumentador_dni).replace(/\D/g, "") || null
         : null;
 
+      // Separar referencias administrativas de OSSUM hacia info_adicional para no pisar observaciones del instrumentador
+      const rawObs = body.observaciones ? String(body.observaciones).trim() : "";
+      const rawInfoAdic = (body.info_adicional || body.referencias)
+        ? String(body.info_adicional || body.referencias).trim()
+        : "";
+      const isRefInObs = /^\[Referencias:/i.test(rawObs);
+      const finalInfoAdicional = rawInfoAdic || (isRefInObs ? rawObs : null);
+      const finalObservaciones = isRefInObs ? null : (rawObs || null);
+
       if (!existing) {
         // INSERT nuevo: forzar estado = 'Pendiente' (el default SQL es 'pendientes')
         const newToken = crypto.randomUUID();
@@ -190,7 +199,8 @@ serve(async (req: Request) => {
           instrumentador: body.instrumentador ? String(body.instrumentador).trim() : null,
           instrumentador_dni: cleanDni,
           representante_ventas: body.representante_ventas ? String(body.representante_ventas).trim() : null,
-          observaciones: body.observaciones ? String(body.observaciones).trim() : null,
+          info_adicional: finalInfoAdicional,
+          observaciones: finalObservaciones,
           estado: "Pendiente",
           estado_pago: "Pendiente",
           token: newToken,
@@ -229,7 +239,8 @@ serve(async (req: Request) => {
           if (body.instrumentador !== undefined) updatePayload.instrumentador = body.instrumentador ? String(body.instrumentador).trim() : null;
           if (cleanDni !== null) updatePayload.instrumentador_dni = cleanDni;
           if (body.representante_ventas !== undefined) updatePayload.representante_ventas = body.representante_ventas ? String(body.representante_ventas).trim() : null;
-          if (body.observaciones !== undefined) updatePayload.observaciones = body.observaciones ? String(body.observaciones).trim() : null;
+          if (finalInfoAdicional !== null) updatePayload.info_adicional = finalInfoAdicional;
+          if (body.observaciones !== undefined && !isRefInObs) updatePayload.observaciones = finalObservaciones;
 
           await supabase.from("reportes").update(updatePayload).eq("id", reporteId);
         }
@@ -436,29 +447,42 @@ serve(async (req: Request) => {
     // GET /surgeries y GET /surgeries/:id
     // =========================================================================
     if (req.method === "GET" && routePath === "/surgeries") {
-      const limit = Math.min(100, Math.max(1, Number(urlObj.searchParams.get("limit") || 50)));
+      const unlinked = urlObj.searchParams.get("unlinked") === "true";
+      const fromDate = urlObj.searchParams.get("from")?.trim() || "";
+      const defaultLimit = unlinked ? 100 : 50;
+      const limit = Math.min(200, Math.max(1, Number(urlObj.searchParams.get("limit") || defaultLimit)));
       const updatedSince = urlObj.searchParams.get("updated_since");
       const externalId = urlObj.searchParams.get("external_id");
 
       let query = supabase
         .from("reportes")
-        .select("id, id_cirugia, external_id, paciente, medico, fecha_cirugia, lugar_cirugia, cliente, estado, fecha_envio, instrumentador_completado, instrumentador_dni, set_completo, informe_faltante, consumo_realizado, observaciones, url_firma, updated_at")
-        .order("updated_at", { ascending: false })
+        .select("id, id_cirugia, external_id, paciente, medico, fecha_cirugia, lugar_cirugia, cliente, estado, fecha_envio, instrumentador, instrumentador_completado, instrumentador_dni, set_completo, informe_faltante, consumo_realizado, observaciones, url_firma, created_at, updated_at")
+        .order(unlinked ? "id" : "updated_at", { ascending: false })
         .limit(limit);
 
+      if (unlinked) query = query.is("external_id", null);
+      if (fromDate && /^\d{4}-\d{2}-\d{2}$/.test(fromDate)) {
+        query = query.or(`fecha_cirugia.gte.${fromDate},created_at.gte.${fromDate}T00:00:00Z`);
+      }
       if (updatedSince) query = query.gte("updated_at", updatedSince);
       if (externalId) query = query.eq("external_id", externalId);
 
       const { data, error } = await query;
       if (error) return jsonResponse({ success: false, error: error.message }, 500);
-      return jsonResponse({ success: true, data: data || [] });
+      const formatted = (data || []).map((r) => ({ reporte_id: r.id, ...r }));
+      return jsonResponse({ success: true, data: formatted });
     }
 
     if (req.method === "GET" && routePath.startsWith("/surgeries/")) {
-      const idParam = decodeURIComponent(routePath.slice("/surgeries/".length));
+      const r2PublicBase = (Deno.env.get("R2_PUBLIC_URL") || "").replace(/\/+$/, "");
+      const subPath = routePath.slice("/surgeries/".length);
+      const isEvidencesEndpoint = subPath.endsWith("/evidences");
+      const rawIdParam = isEvidencesEndpoint ? subPath.slice(0, -"/evidences".length) : subPath;
+      const idParam = decodeURIComponent(rawIdParam);
+
       let query = supabase
         .from("reportes")
-        .select("id, id_cirugia, external_id, paciente, medico, fecha_cirugia, lugar_cirugia, cliente, estado, fecha_envio, instrumentador_completado, instrumentador_dni, set_completo, informe_faltante, consumo_realizado, observaciones, url_firma, updated_at");
+        .select("id, id_cirugia, external_id, paciente, medico, fecha_cirugia, lugar_cirugia, cliente, estado, fecha_envio, instrumentador_completado, instrumentador_dni, set_completo, informe_faltante, consumo_realizado, observaciones, info_adicional, url_firma, updated_at");
 
       if (idParam.startsWith("ext:")) {
         query = query.eq("external_id", idParam.slice(4));
@@ -471,7 +495,312 @@ serve(async (req: Request) => {
       const { data, error } = await query.maybeSingle();
       if (error) return jsonResponse({ success: false, error: error.message }, 500);
       if (!data) return jsonResponse({ success: false, error: "Not found" }, 404);
-      return jsonResponse({ success: true, data });
+
+      // Consultar evidencias R2 y separar estrictamente Instrumentadores vs Consumo (Logística Interna)
+      const { data: evRows, error: evErr } = await supabase
+        .from("reporte_evidencias")
+        .select("id, area, logistica_control_id, object_key, file_name, content_type, size_bytes, created_at")
+        .eq("reporte_id", data.id)
+        .order("created_at", { ascending: true });
+
+      if (evErr) return jsonResponse({ success: false, error: evErr.message }, 500);
+
+      const controlIds = Array.from(
+        new Set((evRows || []).map((e) => e.logistica_control_id).filter(Boolean))
+      );
+      const controlMap = new Map<number, { estado: string | null; observaciones: string | null; fecha_retiro: string | null }>();
+      if (controlIds.length > 0) {
+        const { data: ctrlRows } = await supabase
+          .from("logistica_controles")
+          .select("id, estado, observaciones, fecha_retiro")
+          .in("id", controlIds);
+        (ctrlRows || []).forEach((c) => controlMap.set(c.id, c));
+      }
+
+      const instrumentadores: Record<string, unknown>[] = [];
+      const consumoLogistica: Record<string, unknown>[] = [];
+
+      for (const ev of evRows || []) {
+        const areaNorm = (ev.area || (ev.logistica_control_id ? "logistica" : "instrumentadores")).toLowerCase().trim();
+        const isLogistica = areaNorm === "logistica" || Boolean(ev.logistica_control_id);
+        const ctrl = ev.logistica_control_id ? controlMap.get(ev.logistica_control_id) : undefined;
+        const cleanKey = String(ev.object_key || "").replace(/^\/+/, "");
+        const item = {
+          id: ev.id,
+          area: isLogistica ? "logistica" : "instrumentadores",
+          category: isLogistica ? "consumo_logistica" : "instrumentadores",
+          logistica_control_id: ev.logistica_control_id || null,
+          control_estado: ctrl?.estado ?? null,
+          control_observaciones: ctrl?.observaciones ?? null,
+          control_fecha_retiro: ctrl?.fecha_retiro ?? null,
+          object_key: ev.object_key,
+          file_name: ev.file_name,
+          content_type: ev.content_type,
+          size_bytes: ev.size_bytes,
+          url: r2PublicBase && cleanKey ? `${r2PublicBase}/${cleanKey}` : null,
+          created_at: ev.created_at,
+        };
+        if (isLogistica) {
+          consumoLogistica.push(item);
+        } else {
+          instrumentadores.push(item);
+        }
+      }
+
+      const areaFilter = urlObj.searchParams.get("area")?.toLowerCase().trim();
+      const evidences = {
+        instrumentadores: areaFilter === "logistica" ? [] : instrumentadores,
+        consumo_logistica: areaFilter === "instrumentadores" ? [] : consumoLogistica,
+      };
+
+      if (isEvidencesEndpoint) {
+        return jsonResponse({
+          success: true,
+          data: {
+            reporte_id: data.id,
+            id_cirugia: data.id_cirugia,
+            external_id: data.external_id,
+            evidences,
+          },
+        });
+      }
+
+      return jsonResponse({ success: true, data: { ...data, evidences } });
+    }
+
+    // =========================================================================
+    // PATCH /surgeries/:id/link — Vincular cirugía previa (external_id NULL) con OSSUM
+    // =========================================================================
+    if (req.method === "PATCH" && routePath.startsWith("/surgeries/") && routePath.endsWith("/link")) {
+      const rawIdParam = routePath.slice("/surgeries/".length, -"/link".length);
+      const idParam = decodeURIComponent(rawIdParam);
+      const body = await req.json().catch(() => null);
+
+      const newExternalId = body?.external_id ? String(body.external_id).trim() : "";
+      if (!newExternalId) {
+        return jsonResponse({ success: false, error: "Campo obligatorio: external_id" }, 400);
+      }
+
+      let findQuery = supabase
+        .from("reportes")
+        .select("id, id_cirugia, external_id, estado");
+
+      if (idParam.startsWith("CX-")) {
+        findQuery = findQuery.eq("id_cirugia", idParam);
+      } else {
+        findQuery = findQuery.eq("id", Number(idParam));
+      }
+
+      const { data: target, error: findErr } = await findQuery.maybeSingle();
+      if (findErr) return jsonResponse({ success: false, error: findErr.message }, 500);
+      if (!target) return jsonResponse({ success: false, error: "Cirugía no encontrada" }, 404);
+
+      if (target.external_id && target.external_id !== newExternalId) {
+        return jsonResponse(
+          { success: false, error: `La cirugía ya está vinculada a otro external_id (${target.external_id})` },
+          409
+        );
+      }
+
+      if (!target.external_id) {
+        const { data: conflictRow } = await supabase
+          .from("reportes")
+          .select("id, id_cirugia")
+          .eq("external_id", newExternalId)
+          .neq("id", target.id)
+          .maybeSingle();
+
+        if (conflictRow) {
+          return jsonResponse(
+            { success: false, error: `El external_id ${newExternalId} ya pertenece a ${conflictRow.id_cirugia}` },
+            409
+          );
+        }
+
+        const { error: updErr } = await supabase
+          .from("reportes")
+          .update({ external_id: newExternalId })
+          .eq("id", target.id);
+
+        if (updErr) return jsonResponse({ success: false, error: updErr.message }, 500);
+      }
+
+      let shortCode = "";
+      const { data: existingLink } = await supabase
+        .from("short_links")
+        .select("short_code")
+        .eq("reporte_id", target.id)
+        .limit(1)
+        .maybeSingle();
+
+      if (existingLink?.short_code) {
+        shortCode = existingLink.short_code;
+      } else {
+        const { data: createdCode, error: linkErr } = await supabase.rpc("create_short_link", {
+          p_reporte_id: target.id,
+        });
+        if (!linkErr && createdCode) shortCode = String(createdCode);
+      }
+
+      return jsonResponse({
+        success: true,
+        data: {
+          reporte_id: target.id,
+          id_cirugia: target.id_cirugia,
+          external_id: newExternalId,
+          estado: target.estado,
+          short_url: shortCode ? `${APP_BASE_URL}/f/${shortCode}` : null,
+        },
+      });
+    }
+
+    // =========================================================================
+    // PATCH /surgeries/:id y POST /surgeries/:id/billing (Nivel 5 Bidireccional)
+    // =========================================================================
+    if (
+      (req.method === "PATCH" && routePath.startsWith("/surgeries/")) ||
+      (req.method === "POST" && routePath.startsWith("/surgeries/") && routePath.endsWith("/billing"))
+    ) {
+      const isBillingOnly = routePath.endsWith("/billing");
+      const rawIdParam = isBillingOnly
+        ? routePath.slice("/surgeries/".length, -"/billing".length)
+        : routePath.slice("/surgeries/".length);
+      const idParam = decodeURIComponent(rawIdParam);
+      const body = await req.json().catch(() => null);
+
+      if (!body || typeof body !== "object") {
+        return jsonResponse({ success: false, error: "JSON body inválido" }, 400);
+      }
+
+      let findQuery = supabase
+        .from("reportes")
+        .select("id, id_cirugia, external_id, paciente, medico, fecha_cirugia, lugar_cirugia, estado, instrumentador_dni, instrumentador");
+
+      if (idParam.startsWith("ext:")) {
+        findQuery = findQuery.eq("external_id", idParam.slice(4));
+      } else if (idParam.startsWith("CX-")) {
+        findQuery = findQuery.eq("id_cirugia", idParam);
+      } else {
+        findQuery = findQuery.eq("id", Number(idParam));
+      }
+
+      const { data: current, error: findErr } = await findQuery.maybeSingle();
+      if (findErr) return jsonResponse({ success: false, error: findErr.message }, 500);
+      if (!current) return jsonResponse({ success: false, error: "Cirugía no encontrada" }, 404);
+
+      const updateFields: Record<string, unknown> = {};
+
+      // Campos de facturación OSSUM (permitidos en cualquier estado)
+      if (body.ossum_billing_status !== undefined) {
+        updateFields.ossum_billing_status = body.ossum_billing_status ? String(body.ossum_billing_status).toLowerCase().trim() : null;
+      }
+      if (body.ossum_billed_amount !== undefined) {
+        updateFields.ossum_billed_amount = body.ossum_billed_amount !== null ? Number(body.ossum_billed_amount) : null;
+      }
+      if (body.ossum_invoice_number !== undefined) {
+        updateFields.ossum_invoice_number = body.ossum_invoice_number ? String(body.ossum_invoice_number).trim() : null;
+      }
+      if (body.ossum_billed_at !== undefined) {
+        updateFields.ossum_billed_at = body.ossum_billed_at || null;
+      }
+
+      let isCancelled = false;
+      let isRescheduled = false;
+
+      // Campos operativos bidireccionales (solo si no es /billing y sigue Pendiente)
+      if (!isBillingOnly && current.estado === "Pendiente") {
+        if (body.estado === "Expirado") {
+          updateFields.estado = "Expirado";
+          isCancelled = true;
+        }
+        if (body.fecha_cirugia !== undefined && body.fecha_cirugia !== current.fecha_cirugia) {
+          updateFields.fecha_cirugia = body.fecha_cirugia || null;
+          isRescheduled = true;
+        }
+        if (body.lugar_cirugia !== undefined && body.lugar_cirugia !== current.lugar_cirugia) {
+          updateFields.lugar_cirugia = body.lugar_cirugia ? String(body.lugar_cirugia).trim() : null;
+          isRescheduled = true;
+        }
+        if (body.medico !== undefined) updateFields.medico = String(body.medico).trim();
+        if (body.paciente !== undefined) updateFields.paciente = String(body.paciente).trim();
+        if (body.material !== undefined) updateFields.material = body.material ? String(body.material).trim() : null;
+        if (body.instrumentador !== undefined) updateFields.instrumentador = body.instrumentador ? String(body.instrumentador).trim() : null;
+        if (body.instrumentador_dni !== undefined) {
+          updateFields.instrumentador_dni = body.instrumentador_dni ? String(body.instrumentador_dni).replace(/\D/g, "") || null : null;
+        }
+      }
+
+      if (Object.keys(updateFields).length > 0) {
+        const { error: updErr } = await supabase
+          .from("reportes")
+          .update(updateFields)
+          .eq("id", current.id);
+        if (updErr) return jsonResponse({ success: false, error: updErr.message }, 500);
+      }
+
+      // Notificar al instrumentador asignado por Push + Email si se canceló o reprogramó
+      const targetDni = String(updateFields.instrumentador_dni ?? current.instrumentador_dni ?? "").replace(/\D/g, "");
+      let notified = false;
+      if ((isCancelled || isRescheduled) && targetDni) {
+        const title = isCancelled
+          ? `Cirugía cancelada (${current.id_cirugia})`
+          : `Cirugía reprogramada (${current.id_cirugia})`;
+        const nuevaFecha = String(updateFields.fecha_cirugia ?? current.fecha_cirugia ?? "");
+        const nuevoLugar = String(updateFields.lugar_cirugia ?? current.lugar_cirugia ?? "");
+        const bodyMsg = isCancelled
+          ? `La cirugía de ${current.paciente} fue cancelada desde coordinación.`
+          : `Se actualizó la cirugía de ${current.paciente}: ${nuevaFecha}${nuevoLugar ? ` · ${nuevoLugar}` : ""}.`;
+
+        // Web Push (no bloqueante)
+        fetch(`${supabaseUrl}/functions/v1/enviar-notificacion-push`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${supabaseServiceKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            dni: targetDni,
+            title,
+            body: bodyMsg,
+            url: `${APP_BASE_URL}/ficha/${current.id}`,
+          }),
+        }).catch(() => {});
+
+        // Email transaccional si el instrumentador tiene correo registrado
+        const { data: instRow } = await supabase
+          .from("instrumentadores")
+          .select("email, nombre_completo")
+          .eq("dni", targetDni)
+          .maybeSingle();
+
+        if (instRow?.email && instRow.email.includes("@")) {
+          fetch(`${supabaseUrl}/functions/v1/send-email`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${supabaseServiceKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              to: instRow.email,
+              type: "transactional",
+              dni: targetDni,
+              subject: `${title} — ${current.paciente}`,
+              html: `<p>Hola ${instRow.nombre_completo || ""},</p><p>${bodyMsg}</p><p>Districorr · Gestión IQ</p>`,
+            }),
+          }).catch(() => {});
+        }
+        notified = true;
+      }
+
+      return jsonResponse({
+        success: true,
+        data: {
+          reporte_id: current.id,
+          id_cirugia: current.id_cirugia,
+          updated_fields: Object.keys(updateFields),
+          notified_instrumentador: notified,
+        },
+      });
     }
 
     return jsonResponse({ success: false, error: `Route not found: ${req.method} ${routePath}` }, 404);
