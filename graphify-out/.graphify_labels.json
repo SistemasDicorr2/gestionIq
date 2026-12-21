@@ -805,5 +805,8 @@
   "803": "Watchers",
   "804": "close",
   "805": "1. THE THREE DIALS (Core Configuration)",
-  "806": "index.ts"
+  "806": "index.ts",
+  "807": "PhotoCard.vue",
+  "808": "PhotoUploader.vue",
+  "809": "./EditableField.vue"
 }

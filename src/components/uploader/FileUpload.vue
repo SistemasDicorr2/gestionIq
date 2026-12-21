@@ -162,6 +162,7 @@ const props = defineProps({
   ownerId: { type: String, required: true },
   acceptedFileTypes: { type: String, default: 'image/*,application/pdf,.pdf' },
   enableCamera: { type: Boolean, default: true },
+  reporteToken: { type: String, default: null },
 });
 
 const toast = useToast();
@@ -267,7 +268,8 @@ const startUpload = async () => {
             contentType: isThumb ? 'image/webp' : effectiveContentType,
             extension: ext,
             isThumb: isThumb,
-            baseName: baseName
+            baseName: baseName,
+            ...(props.reporteToken ? { reporteToken: props.reporteToken } : {}),
           }
         });
       };
@@ -344,6 +346,7 @@ defineExpose({
   reset,
   clear,
   hasFiles,
+  hasUploadError,
   selectedFiles
 });
 </script>

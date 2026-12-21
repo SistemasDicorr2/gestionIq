@@ -65,6 +65,7 @@
                 ref="fileUploaderRef"
                 area="instrumentadores"
                 :owner-id="String(reporteId)"
+                :reporte-token="reporteToken"
                 :accepted-file-types="'image/*'"
                 :enable-camera="true"
               />
@@ -72,11 +73,17 @@
               <button 
                 type="button"
                 @click="finalizeUploads" 
-                :disabled="isSaving"
-                class="w-full bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-extrabold py-3 px-5 rounded-2xl text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                :disabled="isSaving || !fileUploaderRef?.hasFiles"
+                class="w-full bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-extrabold py-3 px-5 rounded-2xl text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <CloudArrowUpIcon class="w-5 h-5" />
-                <span>{{ isSaving ? 'Guardando Evidencia...' : 'Finalizar y Guardar Evidencia' }}</span>
+                <span>
+                  {{ isSaving
+                    ? 'Guardando Evidencia...'
+                    : fileUploaderRef?.hasFiles
+                      ? `Finalizar y Guardar Evidencia (${fileUploaderRef.selectedFiles?.length || 0})`
+                      : 'Seleccioná o sacá fotos para guardar' }}
+                </span>
               </button>
 
               <div v-if="uploadSuccessMessage" class="p-3 bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold rounded-xl text-center">
