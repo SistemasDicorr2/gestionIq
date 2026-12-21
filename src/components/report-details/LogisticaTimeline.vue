@@ -78,19 +78,85 @@
       <p>No se han registrado controles de logística para este reporte.</p>
     </div>
 
+    <!-- Bloque de Expedición de Caja desde OSSUM COR -->
+    <div v-if="ossumLoading" class="p-3 rounded-2xl border border-indigo-100 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 text-xs text-indigo-700 dark:text-indigo-300 font-semibold">
+      Consultando fotos de expedición en OSSUM COR...
+    </div>
+
+    <div v-else-if="ossumBatches.length > 0" class="space-y-3 bg-indigo-50/40 dark:bg-indigo-950/20 p-3.5 sm:p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h4 class="text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-indigo-200 flex items-center gap-1.5">
+            <span>📦</span>
+            <span>Expedición de Caja · OSSUM COR</span>
+          </h4>
+          <p class="text-[11px] text-indigo-700/80 dark:text-indigo-300/80">
+            {{ ossumMeta.totalBatches }} {{ ossumMeta.totalBatches === 1 ? 'lote' : 'lotes' }} · {{ ossumMeta.totalPhotos }} {{ ossumMeta.totalPhotos === 1 ? 'foto' : 'fotos' }}
+          </p>
+        </div>
+      </div>
+
+      <div v-for="batch in ossumBatches" :key="batch.id || batch.batchId" class="bg-white dark:bg-slate-900 rounded-xl border border-indigo-100 dark:border-indigo-900/50 p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200">
+              {{ batch.classificationLabel || (batch.stage === 'salida' ? 'Salida de caja' : 'Consumo / Devolución') }}
+            </span>
+            <span v-if="batch.remitoNumber" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              Remito {{ batch.remitoNumber }}
+            </span>
+          </div>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">
+            {{ batch.authorName || 'Depósito' }} · {{ formatDateTime(batch.createdAt) }}
+          </span>
+        </div>
+
+        <p v-if="batch.observation" class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800">
+          {{ batch.observation }}
+        </p>
+
+        <div v-if="batch.photos && batch.photos.length > 0" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+          <button
+            v-for="(photo, pIdx) in batch.photos"
+            :key="photo.id || pIdx"
+            type="button"
+            @click="openOssumLightbox(batch.photos, pIdx)"
+            class="group relative aspect-square rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            :title="photo.fileName"
+          >
+            <img
+              :src="photo.thumbUrl || photo.url"
+              :alt="photo.fileName || 'Foto expedición'"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform"
+              loading="lazy"
+            />
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Modal Orquestador de Reporte de Devolución -->
     <ReporteDevolucionModal 
       v-model="showReporteModal"
       :report-id="props.reportId"
       :control="selectedControlForReport"
     />
+
+    <VueEasyLightbox
+      :visible="ossumLightboxVisible"
+      :imgs="ossumLightboxImgs"
+      :index="ossumLightboxIndex"
+      @hide="ossumLightboxVisible = false"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { supabase } from '../../services/supabase';
 import { format } from 'date-fns';
+import VueEasyLightbox from 'vue-easy-lightbox';
+import 'vue-easy-lightbox/dist/external-css/vue-easy-lightbox.css';
 
 // Importamos nuestros componentes reutilizables
 import EvidenceViewer from '../shared/EvidenceViewer.vue';
@@ -105,6 +171,48 @@ const errorMsg = ref(null);
 const logisticaControls = ref([]);
 const showReporteModal = ref(false);
 const selectedControlForReport = ref(null);
+
+const ossumLoading = ref(false);
+const ossumBatches = ref([]);
+const ossumMeta = ref({ totalBatches: 0, totalPhotos: 0 });
+const ossumLightboxVisible = ref(false);
+const ossumLightboxImgs = ref([]);
+const ossumLightboxIndex = ref(0);
+
+const openOssumLightbox = (photos, index) => {
+  ossumLightboxImgs.value = (photos || []).map(p => ({
+    src: p.url || p.thumbUrl,
+    title: p.fileName || 'Expedición OSSUM COR',
+  }));
+  ossumLightboxIndex.value = index || 0;
+  ossumLightboxVisible.value = true;
+};
+
+const fetchOssumExpedicion = async () => {
+  if (!props.reportId) return;
+  ossumLoading.value = true;
+  try {
+    const { data, error } = await supabase.functions.invoke('ossum-expedicion-caja', {
+      body: { reporte_id: props.reportId },
+    });
+    if (error || !data?.success) {
+      ossumBatches.value = [];
+      ossumMeta.value = { totalBatches: 0, totalPhotos: 0 };
+      return;
+    }
+    const payload = data.data || {};
+    ossumBatches.value = Array.isArray(payload.batches) ? payload.batches : [];
+    ossumMeta.value = {
+      totalBatches: Number(payload.totalBatches || ossumBatches.value.length || 0),
+      totalPhotos: Number(payload.totalPhotos || 0),
+    };
+  } catch (err) {
+    console.warn('[LogisticaTimeline] No se pudo consultar expedicion-caja en OSSUM:', err);
+    ossumBatches.value = [];
+  } finally {
+    ossumLoading.value = false;
+  }
+};
 
 const openReporteModal = (control = null) => {
   selectedControlForReport.value = control || (logisticaControls.value.length > 0 ? logisticaControls.value[0] : null);
@@ -178,7 +286,17 @@ const fetchData = async () => {
 };
 
 // COMENTARIO: Llama a fetchData() cuando el componente se monta en el DOM.
-onMounted(fetchData);
+onMounted(() => {
+  fetchData();
+  fetchOssumExpedicion();
+});
+
+watch(() => props.reportId, (newId, oldId) => {
+  if (newId && newId !== oldId) {
+    fetchData();
+    fetchOssumExpedicion();
+  }
+});
 </script>
 
 <style scoped>

@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "src/components/FichaForm.vue": {
-    "mtime": 1797421600.148191,
-    "ast_hash": "aada85248b5cf890f58aaf9e3b25e90e",
+    "mtime": 1797868809.4955235,
+    "ast_hash": "38f7e7f995c914b9e0e559d5226e9485",
     "semantic_hash": ""
   },
   "src/components/FilterBar.vue": {
@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "src/components/IdentificationWizard.vue": {
-    "mtime": 1790621984.0531628,
-    "ast_hash": "cb1ab493d23c35ffddace4539cbe6448",
+    "mtime": 1797868809.5937333,
+    "ast_hash": "cdb99c03eaa8f5a8aa8e31ca100fa290",
     "semantic_hash": ""
   },
   "src/components/ImportInstrumentadoresModal.vue": {
@@ -265,8 +265,8 @@
     "semantic_hash": ""
   },
   "src/components/SubmissionSuccess.vue": {
-    "mtime": 1785962975.2379003,
-    "ast_hash": "5ca5d96f598fde14db6291fa9eb59e95",
+    "mtime": 1797868809.6727378,
+    "ast_hash": "5e6d9ffe80e3050588db53d28967ef74",
     "semantic_hash": ""
   },
   "src/components/SubmittedSummary.vue": {
@@ -360,8 +360,8 @@
     "semantic_hash": ""
   },
   "src/components/report-details/LogisticaTimeline.vue": {
-    "mtime": 1790260357.5998168,
-    "ast_hash": "8fdb351eaab118d28a5670968ad18784",
+    "mtime": 1797864753.1502097,
+    "ast_hash": "cdd4e32526b4d7a8139d8ed0360688f5",
     "semantic_hash": ""
   },
   "src/components/report-details/PhotoCard.vue": {
@@ -495,8 +495,8 @@
     "semantic_hash": ""
   },
   "src/views/FichaView.vue": {
-    "mtime": 1785961774.1625333,
-    "ast_hash": "6d2736780b7a2b268c785833c4d95fec",
+    "mtime": 1797868809.7347364,
+    "ast_hash": "0980e35239f0337da6ad3a0fb90f24a2",
     "semantic_hash": ""
   },
   "src/views/IncidenciasView.vue": {
@@ -1355,8 +1355,8 @@
     "semantic_hash": ""
   },
   "src/views/logistica/LogisticaInformesView.vue": {
-    "mtime": 1797421474.456693,
-    "ast_hash": "f8539bba5762f6793ea988f01301757a",
+    "mtime": 1797429196.0584404,
+    "ast_hash": "d87a2df3b06c5b516c77e8824a7b3e5f",
     "semantic_hash": ""
   },
   "src/views/logistica/LogisticaNuevoInformeView.vue": {
@@ -5615,8 +5615,8 @@
     "semantic_hash": ""
   },
   "public/version.json": {
-    "mtime": 1797423510.9198198,
-    "ast_hash": "4fab35e45e945ae6076aacca5e7083c6",
+    "mtime": 1797868764.8870342,
+    "ast_hash": "36b548f5de474cf9180ab84861db6e00",
     "semantic_hash": ""
   },
   "src/components/AccessHistoryModal.vue": {
@@ -6495,8 +6495,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/integrations-v1/index.ts": {
-    "mtime": 1797424501.2307167,
-    "ast_hash": "3c003a9edf1add158af5de4a6ad44ac3",
+    "mtime": 1797429142.9274945,
+    "ast_hash": "6d46f7b85db40ca3adbfc8001c0b611f",
     "semantic_hash": ""
   },
   "supabase/migrations/20261215_ossum_integration_bridge.sql": {
@@ -6522,6 +6522,16 @@
   "supabase/migrations/20261216_nivel5_resilience_bidir_billing.sql": {
     "mtime": 1797421693.0677059,
     "ast_hash": "1f08390e2e5f392ad862264ed4b65bb3",
+    "semantic_hash": ""
+  },
+  "supabase/functions/ossum-expedicion-caja/index.ts": {
+    "mtime": 1797864647.2638307,
+    "ast_hash": "78ec52c73f11f12f999e3b27e56fdf06",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261221_fase1_ficha_security_rpcs.sql": {
+    "mtime": 1797868670.1024497,
+    "ast_hash": "b8269812f2a02842162fcd9be5753665",
     "semantic_hash": ""
   }
 }

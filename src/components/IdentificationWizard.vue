@@ -207,17 +207,21 @@ const checkDni = async () => {
   }
   isCheckingDni.value = true;
   try {
-    const { data, error } = await supabase.from('instrumentadores').select('*').eq('dni', cleanDni).maybeSingle();
+    const { data: rpcRes, error } = await supabase.rpc('identificar_instrumentador_por_dni', {
+      p_dni: cleanDni
+    });
     if (error) throw error;
-    if (data) {
-      instrumentador.value = data;
+    if (!rpcRes?.success) throw new Error(rpcRes?.error || 'DNI inválido.');
+
+    if (rpcRes.found && rpcRes.instrumentador) {
+      instrumentador.value = rpcRes.instrumentador;
       instrumentadorFound.value = true;
       saveDniToStorage(dni.value);
     } else {
       instrumentadorFound.value = false;
     }
   } catch (err) {
-    dniError.value = 'Error al verificar DNI. Intente de nuevo.';
+    dniError.value = err.message || 'Error al verificar DNI. Intente de nuevo.';
   } finally {
     isCheckingDni.value = false;
   }
@@ -228,17 +232,19 @@ const registerAndProceed = async () => {
   try {
     const cleanDni = dni.value.replace(/\D/g, '');
     const cleanEmail = email.value.trim().toLowerCase();
-    const newInstrumentador = { 
-      dni: cleanDni, 
-      nombre_completo: nombreCompleto.value.trim(),
-      email: cleanEmail
-    };
-    const { data, error } = await supabase.from('instrumentadores').insert(newInstrumentador).select().single();
+    const { data: rpcRes, error } = await supabase.rpc('identificar_instrumentador_por_dni', {
+      p_dni: cleanDni,
+      p_nombre_completo: nombreCompleto.value.trim(),
+      p_email: cleanEmail
+    });
     if (error) throw error;
+    if (!rpcRes?.success || !rpcRes?.instrumentador) {
+      throw new Error(rpcRes?.error || 'No se pudo registrar.');
+    }
     saveDniToStorage(dni.value);
-    emit('identification-complete', data);
+    emit('identification-complete', rpcRes.instrumentador);
   } catch (err) {
-    dniError.value = 'No se pudo registrar. Inténtelo de nuevo.';
+    dniError.value = err.message || 'No se pudo registrar. Inténtelo de nuevo.';
   } finally {
     isSaving.value = false;
   }

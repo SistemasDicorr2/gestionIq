@@ -278,28 +278,37 @@ const handleSubmit = async () => {
   }
   
   isSubmitting.value = true;
+  let uploadedFilePath = null;
   try {
-    const filePath = `firma-${props.reporte.id}-${Date.now()}.webp`;
+    const filePath = `${props.reporte.id}/firma-${props.reporte.id}-${Date.now()}.webp`;
     const { error: uploadError } = await supabase.storage.from('firmas').upload(filePath, signatureBlob.value, {
       contentType: 'image/webp'
     });
     if (uploadError) throw uploadError;
+    uploadedFilePath = filePath;
 
     const { data: urlData } = supabase.storage.from('firmas').getPublicUrl(filePath);
 
-    const updates = { 
-      ...formData, 
-      url_firma: urlData.publicUrl, 
-      estado: 'Enviado',
-      fecha_envio: new Date().toISOString()
-    };
-    
-    const { error: updateError } = await supabase.from('reportes').update(updates).eq('id', props.reporte.id);
-    if (updateError) throw updateError;
+    const { data: rpcRes, error: submitError } = await supabase.rpc('submit_ficha_cirugia', {
+      p_reporte_id: props.reporte.id,
+      p_token: props.reporte.token,
+      p_payload: {
+        ...formData,
+        url_firma: urlData.publicUrl,
+      },
+    });
+    if (submitError) throw submitError;
+    if (!rpcRes?.success) {
+      throw new Error(rpcRes?.error || 'No se pudo procesar el envío de la ficha.');
+    }
     
     emit('submit-success', props.reporte.id);
 
   } catch (error) {
+    if (uploadedFilePath) {
+      // Compensación ante fallo parcial entre Storage y PostgreSQL
+      supabase.storage.from('firmas').remove([uploadedFilePath]).catch(() => {});
+    }
     console.error('Submission failed with error:', error);
     toast.error(`Error al enviar el formulario: ${error.message}`);
   } finally {

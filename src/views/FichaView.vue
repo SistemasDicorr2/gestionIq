@@ -43,6 +43,7 @@
           :medico-nombre="reporte.medico"
           :activity-token="activityToken"
           :reporte-id="submittedReportId"
+          :reporte-token="reporte?.token"
         />
 
         <IdentificationWizard v-else-if="viewState === 'identification'" @identification-complete="handleIdentificationComplete" @request-update="requestUpdate"/>
@@ -89,44 +90,21 @@ const fetchReporte = async () => {
   error.value = null;
   
   try {
-    let reporteData;
-
-    if (props.short_code) {
-      const { data: linkData, error: linkError } = await supabase
-        .from('short_links')
-        .select('reporte_id')
-        .eq('short_code', props.short_code)
-        .single();
-
-      if (linkError || !linkData) {
-        throw new Error("El enlace corto no es válido o ha expirado.");
-      }
-
-      const { data, error: fetchError } = await supabase
-        .from('reportes')
-        .select('*')
-        .eq('id', linkData.reporte_id)
-        .single();
-      
-      if (fetchError) throw new Error("No se pudo encontrar la cirugía asociada al enlace.");
-      reporteData = data;
-
-    } else if (props.token) {
-      const { data, error: fetchError } = await supabase
-        .from('reportes')
-        .select('*')
-        .eq('token', props.token)
-        .single();
-      
-      if (fetchError) {
-        if (fetchError.code === 'PGRST116') throw new Error("El enlace no es válido o ha expirado.");
-        throw new Error("No se pudo conectar con la base de datos.");
-      }
-      reporteData = data;
-    } else {
+    if (!props.short_code && !props.token) {
       throw new Error("Enlace inválido. No se proporcionó un identificador.");
     }
 
+    const { data: rpcRes, error: rpcErr } = await supabase.rpc('get_ficha_by_token', {
+      p_token: props.token || null,
+      p_short_code: props.short_code || null,
+    });
+
+    if (rpcErr) throw new Error("No se pudo conectar con la base de datos.");
+    if (!rpcRes?.success || !rpcRes?.data) {
+      throw new Error(rpcRes?.error || "El enlace no es válido o ha expirado.");
+    }
+
+    const reporteData = rpcRes.data;
     reporte.value = reporteData;
     
     if (reporteData.estado === 'Enviado') {
@@ -143,6 +121,8 @@ const fetchReporte = async () => {
         }
       }
       viewState.value = 'submitted';
+    } else if (reporteData.estado === 'Expirado') {
+      throw new Error("Esta ficha ha expirado o fue cancelada. Si necesitás habilitarla nuevamente, comunicate con coordinación de Districorr.");
     } else {
       const cachedInstrumentador = sessionStorage.getItem('iq_instrumentador');
       if (cachedInstrumentador) {

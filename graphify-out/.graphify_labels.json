@@ -802,7 +802,8 @@
   "800": "PaginationControls.vue",
   "801": "fetchInstrumentadores",
   "802": "fetchRankingData",
+  "803": "Watchers",
   "804": "close",
-  "805": "./EditableField.vue",
+  "805": "1. THE THREE DIALS (Core Configuration)",
   "806": "index.ts"
 }

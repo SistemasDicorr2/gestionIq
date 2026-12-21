@@ -284,9 +284,9 @@ serve(async (req: Request) => {
     // =========================================================================
     if (req.method === "POST" && routePath === "/logistics/events") {
       const body = await req.json().catch(() => null);
-      if (!body || !body.external_id || !body.ossum_movement_id || !body.tipo_movimiento) {
+      if (!body || (!body.external_id && !body.reporte_id) || !body.ossum_movement_id || !body.tipo_movimiento) {
         return jsonResponse(
-          { success: false, error: "Campos obligatorios: external_id, ossum_movement_id, tipo_movimiento" },
+          { success: false, error: "Campos obligatorios: (external_id o reporte_id), ossum_movement_id, tipo_movimiento" },
           400
         );
       }
@@ -302,24 +302,49 @@ serve(async (req: Request) => {
         return await saveIdempotent(200, { success: true, duplicated: true, data: dupMov });
       }
 
-      const { data: rep } = await supabase
+      let repQuery = supabase
         .from("reportes")
-        .select("id, id_cirugia, cliente, paciente, medico, lugar_cirugia, fecha_cirugia")
-        .eq("external_id", String(body.external_id).trim())
-        .maybeSingle();
+        .select("id, id_cirugia, cliente, paciente, medico, lugar_cirugia, fecha_cirugia");
+
+      if (body.external_id) {
+        repQuery = repQuery.eq("external_id", String(body.external_id).trim());
+      } else {
+        repQuery = repQuery.eq("id", Number(body.reporte_id));
+      }
+
+      const { data: rep } = await repQuery.maybeSingle();
 
       if (!rep) {
-        return jsonResponse({ success: false, error: "Cirugía no encontrada para external_id" }, 404);
+        return jsonResponse({ success: false, error: "Cirugía no encontrada para external_id/reporte_id" }, 404);
       }
 
       const fechaStr = (body.occurred_at ? String(body.occurred_at) : new Date().toISOString()).slice(0, 10);
 
-      // Buscar o crear cabecera diaria para el usuario sistema de logística
+      // Resolver operador responsable por email si OSSUM lo envía; fallback al usuario sistema de logística
+      let targetUserId = SYSTEM_LOGISTICA_USER_ID;
+      let resolvedZona = body.zona ? String(body.zona).trim() : "OSSUM Sync";
+      const reqEmail = body.responsable_email ? String(body.responsable_email).trim().toLowerCase() : "";
+
+      if (reqEmail) {
+        const { data: usersPage } = await supabase.auth.admin.listUsers({ page: 1, perPage: 200 });
+        const matched = usersPage?.users?.find((u) => (u.email || "").toLowerCase() === reqEmail);
+        if (matched) {
+          targetUserId = matched.id;
+          if (!body.zona && matched.user_metadata?.zona) {
+            resolvedZona = String(matched.user_metadata.zona);
+          }
+        }
+      }
+
+      // Buscar borrador abierto para esa fecha y operador (o crear uno nuevo en estado 'borrador' para revisión y envío por correo)
       let { data: informe } = await supabase
         .from("logistica_informes_diarios")
         .select("id")
         .eq("fecha", fechaStr)
-        .eq("responsable_user_id", SYSTEM_LOGISTICA_USER_ID)
+        .eq("responsable_user_id", targetUserId)
+        .eq("estado", "borrador")
+        .order("created_at", { ascending: false })
+        .limit(1)
         .maybeSingle();
 
       if (!informe) {
@@ -327,11 +352,10 @@ serve(async (req: Request) => {
           .from("logistica_informes_diarios")
           .insert([{
             fecha: fechaStr,
-            responsable_user_id: SYSTEM_LOGISTICA_USER_ID,
+            responsable_user_id: targetUserId,
             responsable_nombre: body.responsable_nombre || "OSSUM COR",
-            zona: "OSSUM Sync",
-            estado: "enviado",
-            enviado_at: new Date().toISOString(),
+            zona: resolvedZona,
+            estado: "borrador",
           }])
           .select("id")
           .single();

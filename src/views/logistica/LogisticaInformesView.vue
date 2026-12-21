@@ -40,11 +40,11 @@
       </div>
     </div>
 
-    <!-- Aviso de transición hacia OSSUM COR -->
+    <!-- Aviso de sincronización con OSSUM COR -->
     <div class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/60 text-xs text-indigo-950 dark:text-indigo-200">
       <span class="text-sm leading-none mt-0.5">🔗</span>
       <p class="leading-relaxed">
-        <strong>Transición OSSUM COR:</strong> Desde el <strong>15/12/2026</strong> los nuevos informes diarios de Retiro y Entrega se generan directamente desde <strong>OSSUM COR</strong>. Usá este módulo para consultar el historial o cerrar retiros pendientes previos al corte.
+        <strong>Sincronización OSSUM COR:</strong> Las entregas y retiros cargados en <strong>OSSUM COR</strong> se agregan automáticamente a tu borrador del día. Revisalos, completá notas si hace falta y enviá el correo oficial con PDF desde acá.
       </p>
     </div>
 
@@ -583,11 +583,11 @@ const fetchDashboardData = async () => {
 
       recentInformes.value = recents || [];
     } else {
-      // 1. Obtener todos los borradores activos del usuario
+      // 1. Obtener todos los borradores activos del usuario (incluyendo sincronizados desde OSSUM COR)
       const { data: rawDrafts } = await supabase
         .from('logistica_informes_diarios')
         .select('*, movimientos:logistica_informe_movimientos(id, cantidad_cajas, cantidad_bultos, tiene_pendiente)')
-        .eq('responsable_user_id', session.user.id)
+        .or(`responsable_user_id.eq.${session.user.id},zona.eq.OSSUM Sync`)
         .eq('estado', 'borrador')
         .order('created_at', { ascending: false });
 

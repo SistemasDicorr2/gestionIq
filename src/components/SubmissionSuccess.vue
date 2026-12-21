@@ -121,7 +121,8 @@ const props = defineProps({
   pacienteNombre: { type: String, default: '' },
   medicoNombre: { type: String, default: '' },
   activityToken: { type: String, default: null },
-  reporteId: { type: [String, Number], required: true }
+  reporteId: { type: [String, Number], required: true },
+  reporteToken: { type: String, default: null }
 });
 
 const toast = useToast();
@@ -133,6 +134,16 @@ const uploadSuccessMessage = ref('');
 const fetchExistingEvidences = async () => {
   if (!props.reporteId) return;
   try {
+    if (props.reporteToken) {
+      const { data: rpcRes, error } = await supabase.rpc('obtener_evidencias_ficha', {
+        p_reporte_id: props.reporteId,
+        p_token: props.reporteToken
+      });
+      if (error) throw error;
+      uploadedFiles.value = rpcRes?.success ? (rpcRes.data || []) : [];
+      return;
+    }
+
     const { data, error } = await supabase
       .from('reporte_evidencias')
       .select('*')
@@ -173,12 +184,24 @@ const finalizeUploads = async () => {
       area: 'instrumentadores'
     }));
 
-    const { data: insertedData, error } = await supabase
-      .from('reporte_evidencias')
-      .insert(recordsToInsert)
-      .select();
-
-    if (error) throw error;
+    let insertedData = [];
+    if (props.reporteToken) {
+      const { data: rpcRes, error } = await supabase.rpc('registrar_evidencia_ficha', {
+        p_reporte_id: props.reporteId,
+        p_token: props.reporteToken,
+        p_evidences: recordsToInsert
+      });
+      if (error) throw error;
+      if (!rpcRes?.success) throw new Error(rpcRes?.error || 'No se pudo registrar la evidencia.');
+      insertedData = rpcRes.data || [];
+    } else {
+      const { data, error } = await supabase
+        .from('reporte_evidencias')
+        .insert(recordsToInsert)
+        .select();
+      if (error) throw error;
+      insertedData = data || [];
+    }
 
     uploadedFiles.value.push(...insertedData);
     
