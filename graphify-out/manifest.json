@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "src/components/FichaForm.vue": {
-    "mtime": 1797868809.4955235,
-    "ast_hash": "38f7e7f995c914b9e0e559d5226e9485",
+    "mtime": 1797885519.7301645,
+    "ast_hash": "df75bcbf736befcacefec2931b234eca",
     "semantic_hash": ""
   },
   "src/components/FilterBar.vue": {
@@ -265,7 +265,7 @@
     "semantic_hash": ""
   },
   "src/components/SubmissionSuccess.vue": {
-    "mtime": 1797869604.2777574,
+    "mtime": 1797869733.5669377,
     "ast_hash": "ce3f68d59a26ca892fb58c4abecd5339",
     "semantic_hash": ""
   },
@@ -400,7 +400,7 @@
     "semantic_hash": ""
   },
   "src/components/uploader/FileUpload.vue": {
-    "mtime": 1797869604.0851572,
+    "mtime": 1797869733.646077,
     "ast_hash": "dd377928029e6f25be867a13fbfe5570",
     "semantic_hash": ""
   },
@@ -590,8 +590,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/b2-presigned-url/index.ts": {
-    "mtime": 1797869603.8733525,
-    "ast_hash": "d9cad6b79b7334ff996eb0c1827477ee",
+    "mtime": 1797869733.8081903,
+    "ast_hash": "3b4ddc22c9264298cb7d4a2f96be7167",
     "semantic_hash": ""
   },
   "tailwind.config.js": {
@@ -5615,8 +5615,8 @@
     "semantic_hash": ""
   },
   "public/version.json": {
-    "mtime": 1797869628.990586,
-    "ast_hash": "6b37e5fac1ccf54fa6d81982547e48e1",
+    "mtime": 1797885549.6676936,
+    "ast_hash": "c416bfe90ee62f86b63760f3d563594d",
     "semantic_hash": ""
   },
   "src/components/AccessHistoryModal.vue": {
@@ -6525,8 +6525,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/ossum-expedicion-caja/index.ts": {
-    "mtime": 1797864647.2638307,
-    "ast_hash": "78ec52c73f11f12f999e3b27e56fdf06",
+    "mtime": 1797885519.5244117,
+    "ast_hash": "5395276f503bd7b3261e53dd8c7c12e6",
     "semantic_hash": ""
   },
   "supabase/migrations/20261221_fase1_ficha_security_rpcs.sql": {
