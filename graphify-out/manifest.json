@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "src/components/FichaForm.vue": {
-    "mtime": 1797885675.3204234,
-    "ast_hash": "df75bcbf736befcacefec2931b234eca",
+    "mtime": 1797886914.5925124,
+    "ast_hash": "ec71a1b402e914957007fabc95279d94",
     "semantic_hash": ""
   },
   "src/components/FilterBar.vue": {
@@ -265,8 +265,8 @@
     "semantic_hash": ""
   },
   "src/components/SubmissionSuccess.vue": {
-    "mtime": 1797869733.5669377,
-    "ast_hash": "ce3f68d59a26ca892fb58c4abecd5339",
+    "mtime": 1797886914.8685446,
+    "ast_hash": "26dae2b787d75bb1a5933071f12db2fc",
     "semantic_hash": ""
   },
   "src/components/SubmittedSummary.vue": {
@@ -495,8 +495,8 @@
     "semantic_hash": ""
   },
   "src/views/FichaView.vue": {
-    "mtime": 1797868809.7347364,
-    "ast_hash": "0980e35239f0337da6ad3a0fb90f24a2",
+    "mtime": 1797886837.7700572,
+    "ast_hash": "dbc6babd9e629bfceda75bd64ea85f42",
     "semantic_hash": ""
   },
   "src/views/IncidenciasView.vue": {
@@ -5615,8 +5615,8 @@
     "semantic_hash": ""
   },
   "public/version.json": {
-    "mtime": 1797886647.4311025,
-    "ast_hash": "38fd2ab3cf62e7b208fa62bd935fe8b9",
+    "mtime": 1797886864.96656,
+    "ast_hash": "82b7d79930b40a7c1fe7893b111d1201",
     "semantic_hash": ""
   },
   "src/components/AccessHistoryModal.vue": {
@@ -5890,7 +5890,7 @@
     "semantic_hash": ""
   },
   "src/views/admin/ConciliacionTransferenciasView.vue": {
-    "mtime": 1797886626.838452,
+    "mtime": 1797886740.8927157,
     "ast_hash": "9a44230c4cdd8f42e221e62daae0a919",
     "semantic_hash": ""
   },
@@ -6542,6 +6542,11 @@
   "supabase/functions/ossum-liquidaciones/index.ts": {
     "mtime": 1797886148.1991842,
     "ast_hash": "acd7d9566f722e997a570a14e64d4020",
+    "semantic_hash": ""
+  },
+  "src/components/SalidaCajaViewer.vue": {
+    "mtime": 1797886808.4279442,
+    "ast_hash": "21d5ddab1fe442abdfc642b47f0909e6",
     "semantic_hash": ""
   }
 }

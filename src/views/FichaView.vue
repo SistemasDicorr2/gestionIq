@@ -44,6 +44,7 @@
           :activity-token="activityToken"
           :reporte-id="submittedReportId"
           :reporte-token="reporte?.token"
+          :reporte="reporte"
         />
 
         <IdentificationWizard v-else-if="viewState === 'identification'" @identification-complete="handleIdentificationComplete" @request-update="requestUpdate"/>

@@ -48,6 +48,9 @@
             </div>
           </div>
 
+          <!-- Registro Fotográfico de Salida de Caja (disponible también post-envío) -->
+          <SalidaCajaViewer v-if="reporte" :reporte="reporte" />
+
           <!-- Bloque de Evidencia Fotográfica -->
           <div class="p-4 sm:p-5 bg-slate-50 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl space-y-4">
             <div class="flex items-start gap-3">
@@ -122,6 +125,7 @@ import { useToast } from 'vue-toastification';
 import { supabase } from '../services/supabase';
 import FileUpload from './uploader/FileUpload.vue';
 import EvidenceViewer from './shared/EvidenceViewer.vue';
+import SalidaCajaViewer from './SalidaCajaViewer.vue';
 import { BanknotesIcon, CloudArrowUpIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
@@ -129,7 +133,8 @@ const props = defineProps({
   medicoNombre: { type: String, default: '' },
   activityToken: { type: String, default: null },
   reporteId: { type: [String, Number], required: true },
-  reporteToken: { type: String, default: null }
+  reporteToken: { type: String, default: null },
+  reporte: { type: Object, default: null }
 });
 
 const toast = useToast();
