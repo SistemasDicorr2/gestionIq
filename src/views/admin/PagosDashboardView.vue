@@ -338,6 +338,15 @@
                             · Margen {{ formatCurrency(surgery.ossum_billed_amount - (Number(surgery.monto_a_pagar) || 0)) }}
                           </span>
                         </span>
+                        <!-- Badge Liquidación Confirmada en OSSUM COR (evita doble pago) -->
+                        <span
+                          v-if="surgery.ossum_liquidacion"
+                          class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800"
+                          :title="`Liquidada en OSSUM ${surgery.ossum_liquidacion.numero}${surgery.ossum_liquidacion.loteNumero ? ' · Lote ' + surgery.ossum_liquidacion.loteNumero : ''} · Total: ${formatCurrency(surgery.ossum_liquidacion.totalAmount)} · Pendiente: ${formatCurrency(surgery.ossum_liquidacion.pendingAmount)}`"
+                        >
+                          <span>🔒 {{ surgery.ossum_liquidacion.numero }}</span>
+                          <span v-if="surgery.ossum_liquidacion.paymentState">· {{ surgery.ossum_liquidacion.paymentState }}</span>
+                        </span>
                       </div>
                     </div>
                   </td>
@@ -926,10 +935,39 @@ const fetchData = async () => {
     if (surgeries.length > 0) {
       const ids = surgeries.map(s => s.id).filter(Boolean);
       if (ids.length > 0) {
-        const [{ data: reportesData, error: reportesError }, { data: controlesData }] = await Promise.all([
+        const [{ data: reportesData, error: reportesError }, { data: controlesData }, ossumLiqRes] = await Promise.all([
           supabase.from('reportes').select('id, created_at, fecha_envio, external_id, ossum_billing_status, ossum_billed_amount, ossum_invoice_number').in('id', ids),
-          supabase.from('logistica_controles').select('cirugia_id, estado, observaciones, created_at').in('cirugia_id', ids)
+          supabase.from('logistica_controles').select('cirugia_id, estado, observaciones, created_at').in('cirugia_id', ids),
+          supabase.functions.invoke('ossum-liquidaciones', { body: { state: 'Confirmada', take: 200 } }).catch(() => ({ data: null }))
         ]);
+
+        const ossumLiqByReporteId = new Map();
+        const ossumLiqByIdCirugia = new Map();
+        const ossumLiqByExternalId = new Map();
+        const ossumItems = ossumLiqRes?.data?.success && Array.isArray(ossumLiqRes.data?.data?.items)
+          ? ossumLiqRes.data.data.items
+          : [];
+        for (const liq of ossumItems) {
+          if (String(liq.state || '').toLowerCase() === 'anulada') continue;
+          const summary = {
+            numero: liq.numero,
+            loteNumero: liq.loteNumero || null,
+            paymentState: liq.paymentState || null,
+            totalAmount: Number(liq.totalAmount || 0),
+            pendingAmount: Number(liq.pendingAmount ?? liq.totalAmount ?? 0),
+          };
+          for (const fee of (Array.isArray(liq.fees) ? liq.fees : [])) {
+            if (fee.giqReporteId !== null && fee.giqReporteId !== undefined) {
+              ossumLiqByReporteId.set(String(fee.giqReporteId), summary);
+            }
+            if (fee.giqIdCirugia) {
+              ossumLiqByIdCirugia.set(String(fee.giqIdCirugia), summary);
+            }
+            if (fee.giqExternalId) {
+              ossumLiqByExternalId.set(String(fee.giqExternalId), summary);
+            }
+          }
+        }
 
         if (!reportesError && reportesData) {
           const reportesMap = new Map();
@@ -988,7 +1026,12 @@ const fetchData = async () => {
               external_id: r?.external_id || null,
               ossum_billing_status: r?.ossum_billing_status || null,
               ossum_billed_amount: Number(r?.ossum_billed_amount) || 0,
-              ossum_invoice_number: r?.ossum_invoice_number || null
+              ossum_invoice_number: r?.ossum_invoice_number || null,
+              ossum_liquidacion:
+                ossumLiqByReporteId.get(String(s.id)) ||
+                (s.id_cirugia ? ossumLiqByIdCirugia.get(String(s.id_cirugia)) : null) ||
+                (r?.external_id ? ossumLiqByExternalId.get(String(r.external_id)) : null) ||
+                null
             };
           });
         }

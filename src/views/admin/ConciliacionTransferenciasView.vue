@@ -60,6 +60,21 @@
               {{ historialConciliaciones.length }}
             </span>
           </button>
+
+          <button
+            @click="switchToOssumTab"
+            :class="[
+              'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer flex items-center justify-center gap-2',
+              activeMainTab === 'ossum'
+                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            ]"
+          >
+            <span>🔗 Liquidaciones OSSUM</span>
+            <span v-if="ossumLiquidaciones.length > 0" class="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 font-mono font-bold">
+              {{ ossumLiquidaciones.length }}
+            </span>
+          </button>
         </div>
 
         <!-- BOTÓN CANÓNICO "+ CARGAR NUEVA CONCILIACIÓN" CON MENÚ DESPLEGABLE -->
@@ -1008,6 +1023,156 @@
 
     </div>
 
+    <!-- PESTAÑA 3: LIQUIDACIONES OSSUM COR (SOLO LECTURA S2S Y CRUCE CON COMPROBANTES) -->
+    <div v-else-if="activeMainTab === 'ossum'" class="space-y-4">
+      <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+              Liquidaciones en OSSUM COR (`LIQ-` / `LG-`)
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Consultá liquidaciones y cruzalas por CUIT, CBU, alias o monto contra los comprobantes cargados en el conciliador.
+            </p>
+          </div>
+          <button
+            type="button"
+            @click="fetchOssumLiquidaciones"
+            :disabled="ossumLoading"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 shrink-0"
+          >
+            {{ ossumLoading ? 'Consultando...' : '🔍 Buscar en OSSUM COR' }}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <input
+            v-model="ossumFilters.numero"
+            @keyup.enter="fetchOssumLiquidaciones"
+            type="text"
+            placeholder="N° Liquidación (ej. LIQ-000025)"
+            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium"
+          />
+          <input
+            v-model="ossumFilters.lote"
+            @keyup.enter="fetchOssumLiquidaciones"
+            type="text"
+            placeholder="N° Lote (ej. LG-000003)"
+            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium"
+          />
+          <select
+            v-model="ossumFilters.state"
+            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
+          >
+            <option value="Confirmada">Estado: Confirmada</option>
+            <option value="all">Estado: Todas</option>
+            <option value="Anulada">Estado: Anulada</option>
+          </select>
+          <input
+            v-model="ossumFilters.from"
+            type="date"
+            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium"
+          />
+          <input
+            v-model="ossumFilters.to"
+            type="date"
+            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium"
+          />
+        </div>
+
+        <div v-if="ossumWarning" class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs font-semibold text-amber-900 dark:text-amber-200">
+          ⚠️ {{ ossumWarning }}
+        </div>
+
+        <div v-if="ossumLiquidaciones.length > 0" class="space-y-3">
+          <div
+            v-for="liq in ossumLiquidaciones"
+            :key="liq.numero"
+            :class="[
+              'rounded-2xl border p-4 space-y-3 transition-all',
+              String(liq.state || '').toLowerCase() === 'anulada'
+                ? 'bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900 opacity-75'
+                : 'bg-slate-50/60 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800'
+            ]"
+          >
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono font-black text-sm text-indigo-700 dark:text-indigo-300">{{ liq.numero }}</span>
+                  <span v-if="liq.loteNumero" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-[11px] font-mono font-bold">
+                    {{ liq.loteNumero }}
+                  </span>
+                  <span
+                    :class="[
+                      'px-2 py-0.5 rounded-full text-[10px] font-black uppercase',
+                      String(liq.state || '').toLowerCase() === 'anulada'
+                        ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300'
+                        : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
+                    ]"
+                  >
+                    {{ liq.state }}
+                  </span>
+                  <span v-if="liq.paymentState" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200">
+                    {{ liq.paymentState }}
+                  </span>
+                  <span
+                    v-if="findReceiptMatchForOssumLiq(liq)"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-600 text-white"
+                  >
+                    ✓ Comprobante detectado ({{ findReceiptMatchForOssumLiq(liq).name || 'Comprobante' }})
+                  </span>
+                </div>
+                <p class="text-xs font-extrabold text-slate-900 dark:text-white">{{ liq.professionalName || 'Profesional' }}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                  CUIT: {{ liq.cuit || '—' }} · CBU: {{ liq.cbu || '—' }} · Alias: {{ liq.alias || '—' }}
+                </p>
+              </div>
+
+              <div class="text-right space-y-0.5">
+                <p class="text-sm font-black text-slate-900 dark:text-white font-mono">
+                  Total: {{ formatCurrency(liq.totalAmount) }}
+                </p>
+                <p class="text-[11px] font-mono text-slate-500">
+                  Pendiente: <strong class="text-amber-600 dark:text-amber-400">{{ formatCurrency(liq.pendingAmount) }}</strong>
+                  <span v-if="liq.extrasAmount"> · Extras: {{ formatCurrency(liq.extrasAmount) }}</span>
+                </p>
+              </div>
+            </div>
+
+            <div v-if="Array.isArray(liq.fees) && liq.fees.length > 0" class="border-t border-slate-200/80 dark:border-slate-800 pt-2.5">
+              <p class="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
+                Cirugías incluidas ({{ liq.fees.length }})
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <div
+                  v-for="(fee, fIdx) in liq.fees"
+                  :key="fee.surgeryId || fIdx"
+                  class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 text-[11px]"
+                >
+                  <div class="truncate">
+                    <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                      {{ fee.giqIdCirugia || fee.surgeryVisibleNumber || 'OSSUM' }}
+                    </span>
+                    <span class="font-bold text-slate-800 dark:text-slate-200 ml-1.5">{{ fee.patientName || 'Sin paciente' }}</span>
+                    <span v-if="!fee.giqReporteId" class="ml-1.5 px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[9px] font-bold text-slate-500">
+                      Solo OSSUM
+                    </span>
+                  </div>
+                  <span class="font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                    {{ formatCurrency(fee.totalAmount) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-else-if="!ossumLoading" class="p-8 text-center text-xs text-slate-500 font-semibold italic">
+          Usá los filtros superiores y presioná "Buscar en OSSUM COR" para consultar liquidaciones.
+        </div>
+      </section>
+    </div>
+
     <!-- MODAL SLIM COMPACTO: VINCULACIÓN DE CIRUGÍAS -->
     <div v-if="showImputacionModal && activeFile && activeFile.matchedInstrumentador" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-4xl w-full p-4 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
@@ -1915,7 +2080,72 @@ const iniciarNuevaConciliacion = (tipo = 'comprobantes') => {
   }
 };
 
-const activeMainTab = ref('conciliador'); // 'conciliador' | 'historial'
+const activeMainTab = ref('conciliador'); // 'conciliador' | 'historial' | 'ossum'
+const ossumLoading = ref(false);
+const ossumWarning = ref('');
+const ossumLiquidaciones = ref([]);
+const ossumFilters = ref({
+  numero: '',
+  lote: '',
+  state: 'Confirmada',
+  from: '',
+  to: '',
+});
+
+const fetchOssumLiquidaciones = async () => {
+  ossumLoading.value = true;
+  ossumWarning.value = '';
+  try {
+    const { data, error } = await supabase.functions.invoke('ossum-liquidaciones', {
+      body: {
+        numero: ossumFilters.value.numero || undefined,
+        lote: ossumFilters.value.lote || undefined,
+        state: ossumFilters.value.state || 'Confirmada',
+        from: ossumFilters.value.from || undefined,
+        to: ossumFilters.value.to || undefined,
+        take: 50,
+      },
+    });
+    if (error) throw error;
+    if (data?.warning) ossumWarning.value = data.warning;
+    ossumLiquidaciones.value = Array.isArray(data?.data?.items) ? data.data.items : [];
+  } catch (err) {
+    ossumWarning.value = err.message || 'No se pudo consultar OSSUM COR.';
+    ossumLiquidaciones.value = [];
+  } finally {
+    ossumLoading.value = false;
+  }
+};
+
+const switchToOssumTab = () => {
+  activeMainTab.value = 'ossum';
+  if (ossumLiquidaciones.value.length === 0) {
+    fetchOssumLiquidaciones();
+  }
+};
+
+const findReceiptMatchForOssumLiq = (liq) => {
+  if (!liq || String(liq.state || '').toLowerCase() === 'anulada') return null;
+  const cuitDigits = String(liq.cuit || '').replace(/\D/g, '');
+  const cbuDigits = String(liq.cbu || '').replace(/\D/g, '');
+  const aliasNorm = String(liq.alias || '').trim().toLowerCase();
+  const liqNum = String(liq.numero || '').trim().toUpperCase();
+
+  return files.value.find((f) => {
+    if (f.status !== 'success' || !f.extractedData) return false;
+    const extCuit = String(f.extractedData.destinatario_cuit_cuil || '').replace(/\D/g, '');
+    const extCbuAliasRaw = String(f.extractedData.destinatario_cbu_alias || '').trim();
+    const extCbuDigits = extCbuAliasRaw.replace(/\D/g, '');
+    const extAliasNorm = extCbuAliasRaw.toLowerCase();
+    const obsText = String(f.extractedData.concepto || f.extractedData.referencia || '').toUpperCase();
+
+    if (liqNum && obsText.includes(liqNum)) return true;
+    if (cuitDigits && extCuit && cuitDigits === extCuit) return true;
+    if (cbuDigits && extCbuDigits.length >= 20 && cbuDigits === extCbuDigits) return true;
+    if (aliasNorm && extAliasNorm && aliasNorm === extAliasNorm) return true;
+    return false;
+  }) || null;
+};
 const historialConciliaciones = ref([]);
 const historialSearchQuery = ref('');
 const isHistorialLoading = ref(false);

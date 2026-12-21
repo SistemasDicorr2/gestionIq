@@ -80,7 +80,7 @@
     "semantic_hash": ""
   },
   "src/components/FichaForm.vue": {
-    "mtime": 1797885519.7301645,
+    "mtime": 1797885675.3204234,
     "ast_hash": "df75bcbf736befcacefec2931b234eca",
     "semantic_hash": ""
   },
@@ -565,8 +565,8 @@
     "semantic_hash": ""
   },
   "src/views/admin/PagosDashboardView.vue": {
-    "mtime": 1797421766.2883532,
-    "ast_hash": "9f9bfc43903de2c24086d6113a217ac1",
+    "mtime": 1797886541.688054,
+    "ast_hash": "ee1e428b3979772f03ab759338ecf9a8",
     "semantic_hash": ""
   },
   "src/views/instrumentadores/InstrumentadorUpload.vue": {
@@ -5615,8 +5615,8 @@
     "semantic_hash": ""
   },
   "public/version.json": {
-    "mtime": 1797885549.6676936,
-    "ast_hash": "c416bfe90ee62f86b63760f3d563594d",
+    "mtime": 1797886647.4311025,
+    "ast_hash": "38fd2ab3cf62e7b208fa62bd935fe8b9",
     "semantic_hash": ""
   },
   "src/components/AccessHistoryModal.vue": {
@@ -5890,8 +5890,8 @@
     "semantic_hash": ""
   },
   "src/views/admin/ConciliacionTransferenciasView.vue": {
-    "mtime": 1791478360.4601338,
-    "ast_hash": "661b0b1acdf0abe0c66cce75f9bfcae5",
+    "mtime": 1797886626.838452,
+    "ast_hash": "9a44230c4cdd8f42e221e62daae0a919",
     "semantic_hash": ""
   },
   "src/views/admin/ResumenOperativoLoteView.vue": {
@@ -6525,8 +6525,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/ossum-expedicion-caja/index.ts": {
-    "mtime": 1797885519.5244117,
-    "ast_hash": "5395276f503bd7b3261e53dd8c7c12e6",
+    "mtime": 1797885825.1299212,
+    "ast_hash": "29aff9fa553daf45f6d164deff1cab5b",
     "semantic_hash": ""
   },
   "supabase/migrations/20261221_fase1_ficha_security_rpcs.sql": {
@@ -6537,6 +6537,11 @@
   "supabase/migrations/20261221_fase3_rls_and_storage_hardening.sql": {
     "mtime": 1797868906.232883,
     "ast_hash": "aa81f670e77eb974e23ee7b56e215b93",
+    "semantic_hash": ""
+  },
+  "supabase/functions/ossum-liquidaciones/index.ts": {
+    "mtime": 1797886148.1991842,
+    "ast_hash": "acd7d9566f722e997a570a14e64d4020",
     "semantic_hash": ""
   }
 }
