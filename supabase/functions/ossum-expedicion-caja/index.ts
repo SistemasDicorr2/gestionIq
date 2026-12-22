@@ -146,9 +146,11 @@ serve(async (req: Request) => {
       );
     }
 
+    const payloadData = ossumData?.data ?? ossumData;
+
     // Si se solicita para PDF, adjuntar dataUrl en base64 evitando bloqueos CORS en el navegador
-    if (includeBase64 && Array.isArray(ossumData?.batches)) {
-      for (const batch of ossumData.batches) {
+    if (includeBase64 && Array.isArray(payloadData?.batches)) {
+      for (const batch of payloadData.batches) {
         if (!Array.isArray(batch?.photos)) continue;
         await Promise.all(
           batch.photos.map(async (photo: Record<string, unknown>) => {
@@ -171,7 +173,7 @@ serve(async (req: Request) => {
       }
     }
 
-    return jsonResponse({ success: true, data: ossumData });
+    return jsonResponse({ success: true, data: payloadData });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     return jsonResponse({ success: false, error: message }, 500);

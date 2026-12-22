@@ -111,7 +111,7 @@ serve(async (req: Request) => {
       );
     }
 
-    return jsonResponse({ success: true, data: ossumData });
+    return jsonResponse({ success: true, data: ossumData?.data ?? ossumData });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     return jsonResponse({ success: false, error: message }, 500);

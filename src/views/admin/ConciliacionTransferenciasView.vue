@@ -1029,7 +1029,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-              Liquidaciones en OSSUM COR (`LIQ-` / `LG-`)
+              Liquidaciones en OSSUM COR (LIQ- / LG-)
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">
               Consultá liquidaciones y cruzalas por CUIT, CBU, alias o monto contra los comprobantes cargados en el conciliador.
