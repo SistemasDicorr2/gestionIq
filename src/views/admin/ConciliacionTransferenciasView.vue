@@ -1130,11 +1130,11 @@
 
               <div class="text-right space-y-0.5">
                 <p class="text-sm font-black text-slate-900 dark:text-white font-mono">
-                  Total: {{ formatCurrency(liq.totalAmount) }}
+                  Total: ${{ formatNumber(liq.totalAmount) }}
                 </p>
                 <p class="text-[11px] font-mono text-slate-500">
-                  Pendiente: <strong class="text-amber-600 dark:text-amber-400">{{ formatCurrency(liq.pendingAmount) }}</strong>
-                  <span v-if="liq.extrasAmount"> · Extras: {{ formatCurrency(liq.extrasAmount) }}</span>
+                  Pendiente: <strong class="text-amber-600 dark:text-amber-400">${{ formatNumber(liq.pendingAmount) }}</strong>
+                  <span v-if="liq.extrasAmount"> · Extras: ${{ formatNumber(liq.extrasAmount) }}</span>
                 </p>
               </div>
             </div>
@@ -1159,7 +1159,7 @@
                     </span>
                   </div>
                   <span class="font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0">
-                    {{ formatCurrency(fee.totalAmount) }}
+                    ${{ formatNumber(fee.totalAmount) }}
                   </span>
                 </div>
               </div>
