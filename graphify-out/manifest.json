@@ -5615,8 +5615,8 @@
     "semantic_hash": ""
   },
   "public/version.json": {
-    "mtime": 1797886864.96656,
-    "ast_hash": "82b7d79930b40a7c1fe7893b111d1201",
+    "mtime": 1797903279.2127333,
+    "ast_hash": "3a7af4c13a98f085b6f9c19353ae3650",
     "semantic_hash": ""
   },
   "src/components/AccessHistoryModal.vue": {
@@ -5890,8 +5890,8 @@
     "semantic_hash": ""
   },
   "src/views/admin/ConciliacionTransferenciasView.vue": {
-    "mtime": 1797886740.8927157,
-    "ast_hash": "9a44230c4cdd8f42e221e62daae0a919",
+    "mtime": 1797903253.078068,
+    "ast_hash": "75dbeb08e2aeda75ce63f74aa26ba3d8",
     "semantic_hash": ""
   },
   "src/views/admin/ResumenOperativoLoteView.vue": {
@@ -6525,8 +6525,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/ossum-expedicion-caja/index.ts": {
-    "mtime": 1797885825.1299212,
-    "ast_hash": "29aff9fa553daf45f6d164deff1cab5b",
+    "mtime": 1797901298.5517447,
+    "ast_hash": "b12956fdd4427efb7e4cf650ea511aee",
     "semantic_hash": ""
   },
   "supabase/migrations/20261221_fase1_ficha_security_rpcs.sql": {
@@ -6540,8 +6540,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/ossum-liquidaciones/index.ts": {
-    "mtime": 1797886148.1991842,
-    "ast_hash": "acd7d9566f722e997a570a14e64d4020",
+    "mtime": 1797902524.9362395,
+    "ast_hash": "f646bea59083b9f1fda0ca34ab3d9b26",
     "semantic_hash": ""
   },
   "src/components/SalidaCajaViewer.vue": {

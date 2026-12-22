@@ -24,7 +24,7 @@
           Conciliación de Transferencias
         </h1>
         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-          Auditoría y conciliación cruzada de comprobantes bancarios contra la planilla de Libro Mayor ERP.
+          Conciliá comprobantes bancarios contra liquidaciones de OSSUM COR.
         </p>
       </div>
 
@@ -70,8 +70,8 @@
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             ]"
           >
-            <span>🔗 Liquidaciones OSSUM</span>
-            <span v-if="ossumLiquidaciones.length > 0" class="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 font-mono font-bold">
+            <span>Liquidaciones OSSUM</span>
+            <span v-if="ossumLiquidaciones.length > 0" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 font-mono font-bold">
               {{ ossumLiquidaciones.length }}
             </span>
           </button>
@@ -122,6 +122,19 @@
               </button>
 
               <button 
+                @click="openOssumLoteSelector(); isNuevaMenuOpen = false" 
+                class="flex items-center gap-3 w-full px-3.5 py-2.5 text-xs rounded-xl text-slate-800 dark:text-slate-100 hover:bg-indigo-50 dark:hover:bg-slate-800/80 transition-colors cursor-pointer font-bold text-left mt-1 group"
+              >
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform font-black text-xs">
+                  LG
+                </div>
+                <div>
+                  <div class="font-extrabold text-slate-900 dark:text-white text-xs sm:text-sm">Liquidación General OSSUM</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Importar LG- (Médicos + Instrumentadores)</div>
+                </div>
+              </button>
+
+              <button 
                 @click="iniciarNuevaConciliacion('excel')" 
                 class="flex items-center gap-3 w-full px-3.5 py-2.5 text-xs rounded-xl text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-slate-800/80 transition-colors cursor-pointer font-bold text-left mt-1 group"
               >
@@ -158,14 +171,14 @@
               <div>
                 <div class="flex items-center gap-2">
                   <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
-                    Tenés un borrador guardado del {{ pendingDraftDate }}
+                    Borrador guardado del {{ pendingDraftDate }}
                   </h3>
-                  <AnimatedBadge variant="indigo" size="xs" ping>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
                     {{ pendingDraftFilesCount }} comprobantes
-                  </AnimatedBadge>
+                  </span>
                 </div>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Podés continuar exactamente donde lo dejaste sin volver a subir los archivos.
+                  Podés retomarlo o iniciar una conciliación nueva.
                 </p>
               </div>
             </div>
@@ -201,10 +214,10 @@
                 <CheckCircle2 class="w-3.5 h-3.5 text-emerald-200" /> LOTE CONCILIADO EXITOSAMENTE
               </span>
               <h2 class="text-xl sm:text-3xl font-black tracking-tight mt-2">
-                ¡Conciliación de Lote Finalizada!
+                Lote conciliado
               </h2>
               <p class="text-xs sm:text-sm text-emerald-100 font-medium">
-                Todos los comprobantes fueron procesados y las cirugías han sido saldadas en el sistema.
+                Se registraron los comprobantes y se actualizaron las liquidaciones.
               </p>
             </div>
 
@@ -260,11 +273,11 @@
             <div class="flex items-center gap-2.5">
               <FileSpreadsheet class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span class="font-bold text-slate-900 dark:text-slate-100">
-                Planilla ERP activa: <strong class="font-mono text-emerald-800 dark:text-emerald-300 font-black truncate max-w-[220px] inline-block align-bottom">{{ libroMayorFileName }}</strong> ({{ libroMayorSummary.length }} instrumentadores)
+                Lote activo: <strong class="font-mono text-emerald-800 dark:text-emerald-300 font-black truncate max-w-[220px] inline-block align-bottom">{{ libroMayorFileName }}</strong> ({{ libroMayorSummary.length }} destinatarios)
               </span>
             </div>
             <div class="font-mono text-slate-700 dark:text-slate-300 font-bold">
-              Total esperado ERP: <span class="font-extrabold text-emerald-700 dark:text-emerald-400 text-sm sm:text-base">${{ formatNumber(totalMontoEsperadoERP) }}</span>
+              Total pendiente: <span class="font-extrabold text-emerald-700 dark:text-emerald-400 text-sm sm:text-base">${{ formatNumber(totalMontoEsperadoERP) }}</span>
             </div>
           </div>
         </GlowCard>
@@ -290,23 +303,23 @@
 
             <div>
               <h3 class="text-base sm:text-lg lg:text-xl font-black text-slate-900 dark:text-white">
-                Carga de Comprobantes y Planilla Libro Mayor ERP
+                Conciliación desde Liquidación General OSSUM COR
               </h3>
               <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-1 leading-relaxed">
-                Para auditar y conciliar el lote, cargá la planilla de Libro Mayor (.xlsx / .csv) y los comprobantes bancarios emitidos (.pdf, .jpg, .png).
+                Seleccioná la Liquidación General (LG-) sin saldar (incluye Médicos e Instrumentadores) y subí los comprobantes bancarios (.pdf, .jpg, .png).
               </p>
             </div>
 
             <!-- Botones de Acción dentro del Dropzone -->
             <div class="pt-3 flex flex-wrap items-center justify-center gap-3 pointer-events-auto">
-              <!-- Paso 1: Planilla ERP -->
+              <!-- Paso 1: Liquidación General OSSUM -->
               <ShimmerButton 
                 :variant="libroMayorSummary ? 'glass' : 'emerald'" 
                 size="md"
-                @click.stop="excelInputRef?.click()"
+                @click.stop="openOssumLoteSelector"
               >
-                <FileSpreadsheet class="w-4 h-4 mr-2" :class="libroMayorSummary ? 'text-emerald-600 dark:text-emerald-400' : 'text-white'" />
-                <span>{{ libroMayorSummary ? `✓ Planilla ERP Cargada (${libroMayorSummary.length} registros)` : '1. Cargar Planilla ERP / Libro Mayor' }}</span>
+                <Sparkles class="w-4 h-4 mr-2" :class="libroMayorSummary ? 'text-emerald-600 dark:text-emerald-400' : 'text-white'" />
+                <span>{{ libroMayorSummary ? `✓ Lote Activo (${libroMayorSummary.length} destinatarios)` : '1. Seleccionar Liquidación General (LG-)' }}</span>
               </ShimmerButton>
 
               <!-- Paso 2: Comprobantes -->
@@ -1041,7 +1054,7 @@
             :disabled="ossumLoading"
             class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50 shrink-0"
           >
-            {{ ossumLoading ? 'Consultando...' : '🔍 Buscar en OSSUM COR' }}
+            {{ ossumLoading ? 'Consultando...' : 'Buscar en OSSUM COR' }}
           </button>
         </div>
 
@@ -1128,7 +1141,7 @@
                 </p>
               </div>
 
-              <div class="text-right space-y-0.5">
+              <div class="text-right space-y-1">
                 <p class="text-sm font-black text-slate-900 dark:text-white font-mono">
                   Total: ${{ formatNumber(liq.totalAmount) }}
                 </p>
@@ -1136,6 +1149,14 @@
                   Pendiente: <strong class="text-amber-600 dark:text-amber-400">${{ formatNumber(liq.pendingAmount) }}</strong>
                   <span v-if="liq.extrasAmount"> · Extras: ${{ formatNumber(liq.extrasAmount) }}</span>
                 </p>
+                <button
+                  v-if="liq.loteNumero && String(liq.state || '').toLowerCase() !== 'anulada' && Number(liq.pendingAmount ?? liq.totalAmount ?? 0) > 0"
+                  type="button"
+                  @click="conciliarLoteDesdeTab(liq.loteNumero)"
+                  class="mt-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer transition-colors"
+                >
+                  Conciliar lote {{ liq.loteNumero }} →
+                </button>
               </div>
             </div>
 
@@ -1167,10 +1188,82 @@
           </div>
         </div>
 
-        <div v-else-if="!ossumLoading" class="p-8 text-center text-xs text-slate-500 font-semibold italic">
-          Usá los filtros superiores y presioná "Buscar en OSSUM COR" para consultar liquidaciones.
+        <div v-else-if="!ossumLoading" class="p-8 text-center text-xs text-slate-500 font-medium">
+          No se encontraron liquidaciones para estos filtros.
         </div>
       </section>
+    </div>
+
+    <!-- MODAL: SELECCIONAR LIQUIDACIÓN GENERAL OSSUM COR (LG-) -->
+    <div v-if="showOssumLoteModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" @click.self="showOssumLoteModal = false">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              Seleccionar Liquidación General (OSSUM COR)
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Liquidaciones pendientes de Médicos e Instrumentadores por lote.
+            </p>
+          </div>
+          <button @click="showOssumLoteModal = false" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">✕</button>
+        </div>
+
+        <div class="flex gap-2">
+          <input
+            v-model="manualOssumLoteInput"
+            @keyup.enter="importarLoteOssum(manualOssumLoteInput)"
+            type="text"
+            placeholder="Buscar o ingresar N° Lote (ej. LG-000003)"
+            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
+          />
+          <button
+            type="button"
+            @click="importarLoteOssum(manualOssumLoteInput)"
+            :disabled="!manualOssumLoteInput.trim() || ossumLotesLoading"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+          >
+            Cargar Lote
+          </button>
+        </div>
+
+        <div v-if="ossumLotesLoading" class="py-8 text-center text-xs font-bold text-slate-500">
+          Consultando Liquidaciones Generales en OSSUM COR...
+        </div>
+
+        <div v-else-if="ossumLotesResumen.length > 0" class="overflow-y-auto space-y-2 pr-1">
+          <button
+            v-for="lote in ossumLotesResumen"
+            :key="lote.loteNumero"
+            type="button"
+            @click="importarLoteOssum(lote.loteNumero)"
+            class="w-full text-left p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 bg-slate-50/70 dark:bg-slate-950/50 transition-all cursor-pointer flex items-center justify-between gap-3"
+          >
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono font-black text-sm text-indigo-700 dark:text-indigo-300">{{ lote.loteNumero }}</span>
+                <span v-if="lote.instrumentators > 0" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200">
+                  {{ lote.instrumentators }} Instrumentadores
+                </span>
+                <span v-if="lote.doctors > 0" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-200">
+                  {{ lote.doctors }} Médicos
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500">
+                {{ lote.count }} liquidaciones sin saldar
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="font-mono font-black text-sm text-slate-900 dark:text-white">${{ formatNumber(lote.totalPending) }}</p>
+              <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">Importar →</span>
+            </div>
+          </button>
+        </div>
+
+        <div v-else class="py-8 text-center text-xs text-slate-500 italic">
+          No se encontraron liquidaciones sin saldar en OSSUM COR. Podés ingresar el N° de lote manualmente arriba.
+        </div>
+      </div>
     </div>
 
     <!-- MODAL SLIM COMPACTO: VINCULACIÓN DE CIRUGÍAS -->
@@ -2522,11 +2615,20 @@ const currentBatchFilter = ref('todos'); // 'todos' | 'listos' | 'parciales' | '
 
 const isFileExactReady = (f) => {
   if (f.isConfirmed || f.status !== 'success' || !f.matchedInstrumentador || f.isDuplicate) return false;
+  const transferMonto = Number(f.extractedData?.monto_transferido) || 0;
+
+  if (f.matchedInstrumentador?.isOssumOnly && Array.isArray(f.matchedInstrumentador?.ossumLiquidaciones)) {
+    const ossumSum = f.matchedInstrumentador.ossumLiquidaciones.reduce(
+      (sum, l) => sum + (Number(l.pendingAmount) || 0),
+      0
+    );
+    return ossumSum > 0 && Math.abs(transferMonto - ossumSum) < 1;
+  }
+
   const recMap = reconciliationsMap.value[f.id];
   const cirugiasList = recMap?.cirugias || [];
   if (cirugiasList.length === 0) return false;
 
-  const transferMonto = Number(f.extractedData?.monto_transferido) || 0;
   const asignadoMonto = cirugiasList.reduce((sum, c) => sum + (Number(c.parte1) || 0), 0);
   return Math.abs(transferMonto - asignadoMonto) < 0.01;
 };
@@ -2881,6 +2983,7 @@ const confirmarLoteAutomatico = async () => {
       const fileCirugias = reconciliationsMap.value[fileItem.id]?.cirugias || [];
       const cirugiasTotal = fileCirugias.reduce((sum, c) => sum + (Number(c.parte1) || 0), 0);
       const montoFinalGeneral = cirugiasTotal > 0 ? cirugiasTotal : transferMonto;
+      const isOssumOnly = Boolean(fileItem.matchedInstrumentador?.isOssumOnly || String(fileItem.matchedInstrumentador?.dni || '').startsWith('ossum:'));
 
       // Subida automática y segura del comprobante bancario a R2
       let objectKey = fileItem.uploadedObjectKey || null;
@@ -2896,23 +2999,30 @@ const confirmarLoteAutomatico = async () => {
         }
       }
 
-      const ordenDePago = {
-        monto_total_general: montoFinalGeneral,
-        comprobante_object_key: objectKey,
-        notas: `[CONCILIACIÓN DE PAGOS EN LOTE] ${fileItem.extractedData?.destinatario_nombre || ''} - Ref: ${fileItem.extractedData?.numero_operacion || 'Comprobante Conciliado'}`,
-        pagos: [
-          {
-            instrumentador_dni: fileItem.matchedInstrumentador.dni,
-            monto_total_instrumentador: montoFinalGeneral,
-            cirugias: fileCirugias.map(c => ({
-              id: c.id,
-              monto: Number(c.parte1) || 0
-            }))
-          }
-        ]
-      };
+      let batchOrdenId = null;
+      let rpcErr = null;
+      if (!isOssumOnly && fileCirugias.length > 0) {
+        const ordenDePago = {
+          monto_total_general: montoFinalGeneral,
+          comprobante_object_key: objectKey,
+          notas: `[CONCILIACIÓN DE PAGOS EN LOTE] ${fileItem.extractedData?.destinatario_nombre || ''} - Ref: ${fileItem.extractedData?.numero_operacion || 'Comprobante Conciliado'}`,
+          pagos: [
+            {
+              instrumentador_dni: fileItem.matchedInstrumentador.dni,
+              monto_total_instrumentador: montoFinalGeneral,
+              cirugias: fileCirugias.map(c => ({
+                id: c.id,
+                monto: Number(c.parte1) || 0
+              }))
+            }
+          ]
+        };
 
-      const { data: batchOrdenId, error: rpcErr } = await supabase.rpc('registrar_orden_de_pago', { p_orden: ordenDePago });
+        const resRpc = await supabase.rpc('registrar_orden_de_pago', { p_orden: ordenDePago });
+        batchOrdenId = resRpc.data;
+        rpcErr = resRpc.error;
+      }
+
       fileItem.isSubmitting = false;
 
       if (!rpcErr) {
@@ -2921,8 +3031,15 @@ const confirmarLoteAutomatico = async () => {
         fileItem.uploadedObjectKey = objectKey;
         successCount++;
 
-        // Recopilar para despacho en lote optimizado (Resend Email + Web Push)
-        if (objectKey && fileItem.matchedInstrumentador?.dni) {
+        // Notificar estado sanitizado "cobrada" hacia OSSUM COR si corresponde a liquidaciones OSSUM
+        notifyOssumLiquidationsPaid({
+          fileItem,
+          objectKey,
+          totalPaid: montoFinalGeneral,
+        }).catch(() => {});
+
+        // Recopilar para despacho en lote optimizado (Resend Email + Web Push) solo si tiene DNI real GIQ
+        if (objectKey && !isOssumOnly && fileItem.matchedInstrumentador?.dni) {
           const nombresPacientes = Array.isArray(fileCirugias)
             ? fileCirugias.map(c => {
                 const pName = c.paciente_nombre || c.paciente || '';
@@ -4202,32 +4319,198 @@ const processSingleFileWithCacheAndIa = async (item) => {
   }
 };
 
+const showOssumLoteModal = ref(false);
+const ossumLotesLoading = ref(false);
+const ossumLotesRawItems = ref([]);
+const manualOssumLoteInput = ref('');
+
+const ossumLotesResumen = computed(() => {
+  const map = new Map();
+  for (const liq of ossumLotesRawItems.value) {
+    if (String(liq.state || '').toLowerCase() === 'anulada') continue;
+    const pending = Number(liq.pendingAmount ?? liq.totalAmount ?? 0);
+    if (pending <= 0 || !liq.loteNumero) continue;
+    const key = String(liq.loteNumero).trim();
+    if (!map.has(key)) {
+      map.set(key, { loteNumero: key, count: 0, doctors: 0, instrumentators: 0, totalPending: 0 });
+    }
+    const entry = map.get(key);
+    entry.count++;
+    entry.totalPending += pending;
+    if (liq.kind === 'doctor') entry.doctors++;
+    else entry.instrumentators++;
+  }
+  return Array.from(map.values());
+});
+
+const openOssumLoteSelector = async () => {
+  showOssumLoteModal.value = true;
+  ossumLotesLoading.value = true;
+  try {
+    const { data, error } = await supabase.functions.invoke('ossum-liquidaciones', {
+      body: { state: 'Confirmada', kind: 'all', take: 200 },
+    });
+    if (error) throw error;
+    ossumLotesRawItems.value = Array.isArray(data?.data?.items) ? data.data.items : [];
+  } catch (err) {
+    toast.error(`Error consultando OSSUM COR: ${err.message}`);
+  } finally {
+    ossumLotesLoading.value = false;
+  }
+};
+
+const conciliarLoteDesdeTab = async (loteNumero) => {
+  await importarLoteOssum(loteNumero);
+  activeMainTab.value = 'conciliador';
+};
+
+const importarLoteOssum = async (loteInput) => {
+  const loteNumero = String(loteInput || '').trim().toUpperCase();
+  if (!loteNumero) return;
+  ossumLotesLoading.value = true;
+  try {
+    const { data, error } = await supabase.functions.invoke('ossum-liquidaciones', {
+      body: { lote: loteNumero, kind: 'all', state: 'Confirmada', take: 200 },
+    });
+    if (error) throw error;
+    const items = (Array.isArray(data?.data?.items) ? data.data.items : []).filter(
+      (l) => String(l.state || '').toLowerCase() !== 'anulada' && Number(l.pendingAmount ?? l.totalAmount ?? 0) > 0
+    );
+
+    if (items.length === 0) {
+      toast.warning(`No hay liquidaciones sin saldar en ${loteNumero}.`);
+      return;
+    }
+
+    // Agrupar por profesional (CUIT / CBU / nombre) combinando Médico + Instrumentador si coinciden
+    const byProf = new Map();
+    for (const liq of items) {
+      const cuitDigits = String(liq.cuit || '').replace(/\D/g, '');
+      const cbuDigits = String(liq.cbu || '').replace(/\D/g, '');
+      const nameKey = String(liq.professionalName || '').trim().toLowerCase();
+      const groupKey = cuitDigits || cbuDigits || nameKey || liq.numero;
+
+      if (!byProf.has(groupKey)) {
+        byProf.set(groupKey, {
+          instrumentadorNombre: liq.professionalName || 'Profesional OSSUM',
+          cuitCuil: cuitDigits,
+          cbu: cbuDigits,
+          alias: String(liq.alias || '').trim().toLowerCase(),
+          totalEsperado: 0,
+          ossumLiquidaciones: [],
+        });
+      }
+      const entry = byProf.get(groupKey);
+      const pending = Number(liq.pendingAmount ?? liq.totalAmount ?? 0);
+      entry.totalEsperado += pending;
+      entry.ossumLiquidaciones.push({
+        numero: liq.numero,
+        loteNumero: liq.loteNumero || loteNumero,
+        kind: liq.kind || 'instrumentator',
+        pendingAmount: pending,
+        totalAmount: Number(liq.totalAmount || 0),
+        fees: Array.isArray(liq.fees) ? liq.fees : [],
+      });
+    }
+
+    const resultList = Array.from(byProf.values());
+    libroMayorFileName.value = `OSSUM ${loteNumero}`;
+    libroMayorPeriodo.value = loteNumero;
+    libroMayorSummary.value = resultList;
+    isLibroMayorSkipped.value = false;
+    showOssumLoteModal.value = false;
+
+    toast.success(`Lote ${loteNumero} importado: ${resultList.length} destinatarios (${items.length} liquidaciones).`);
+    reprocessMatchingWithLibroMayor();
+    saveDraftDebounced();
+  } catch (err) {
+    toast.error(`No se pudo importar ${loteNumero}: ${err.message}`);
+  } finally {
+    ossumLotesLoading.value = false;
+  }
+};
+
+const notifyOssumLiquidationsPaid = async ({ fileItem, objectKey, totalPaid }) => {
+  const liqs = fileItem?.matchedInstrumentador?.ossumLiquidaciones;
+  if (!Array.isArray(liqs) || liqs.length === 0) return;
+
+  const r2Base = (import.meta.env.VITE_R2_PUBLIC_URL || '').replace(/\/+$/, '');
+  const receiptUrl = objectKey && r2Base ? `${r2Base}/${objectKey}` : null;
+  let remaining = Number(totalPaid || 0);
+  let sentCount = 0;
+
+  for (const liq of liqs) {
+    const targetAmt = remaining > 0 ? Math.min(remaining, Number(liq.pendingAmount || liq.totalAmount || 0)) : Number(liq.pendingAmount || liq.totalAmount || 0);
+    if (targetAmt <= 0) continue;
+    remaining = Math.max(0, remaining - targetAmt);
+
+    const { data, error } = await supabase.functions.invoke('ossum-liquidaciones', {
+      body: {
+        action: 'cobrar',
+        liquidation_numero: liq.numero,
+        lote_numero: liq.loteNumero,
+        kind: liq.kind,
+        paid_amount: targetAmt,
+        paid_at: fileItem.extractedData?.fecha || new Date().toISOString(),
+        operation_number: fileItem.extractedData?.numero_operacion || null,
+        receipt_url: receiptUrl,
+      },
+    });
+    if (!error && data?.success) {
+      sentCount++;
+    } else if (data?.pendingOssumEndpoint) {
+      toast.warning(`OSSUM COR aún no desplegó /liquidaciones/cobrar (${liq.numero}).`);
+    }
+  }
+
+  if (sentCount > 0) {
+    toast.success(`✅ ${sentCount} liquidación(es) marcadas como "cobrada" en OSSUM COR.`);
+  }
+};
+
 const tryMatchWithLibroMayor = (item) => {
   if (!libroMayorSummary.value || !item.extractedData) return;
 
   const cuit = item.extractedData.destinatario_cuit_cuil ? item.extractedData.destinatario_cuit_cuil.replace(/\D/g, '') : '';
+  const cbuAliasRaw = String(item.extractedData.destinatario_cbu_alias || '').trim();
+  const cbuDigits = cbuAliasRaw.replace(/\D/g, '');
+  const aliasNorm = cbuAliasRaw.toLowerCase();
   const monto = item.extractedData.monto_transferido || 0;
   const nombre = item.extractedData.destinatario_nombre ? item.extractedData.destinatario_nombre.toLowerCase() : '';
 
   const erpMatch = libroMayorSummary.value.find(lm => {
-    const matchCuit = cuit && lm.cuitCuil === cuit;
+    const matchCuit = cuit && lm.cuitCuil && lm.cuitCuil === cuit;
+    const matchCbu = cbuDigits.length >= 20 && lm.cbu && lm.cbu === cbuDigits;
+    const matchAlias = aliasNorm && lm.alias && lm.alias === aliasNorm;
     const matchNombreMonto = nombre && lm.instrumentadorNombre.toLowerCase().includes(nombre) && Math.abs(lm.totalEsperado - monto) < 1;
-    return matchCuit || matchNombreMonto;
+    return matchCuit || matchCbu || matchAlias || matchNombreMonto;
   });
 
   if (erpMatch) {
     const normErpName = erpMatch.instrumentadorNombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-    const instGiq = instrumentadoresOptions.value.find(i => {
-      const optName = (i.nombre || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-      return optName === normErpName || (optName.length > 3 && (optName.includes(normErpName) || normErpName.includes(optName)));
-    });
+    const hasOnlyDoctor = Array.isArray(erpMatch.ossumLiquidaciones) && erpMatch.ossumLiquidaciones.every(l => l.kind === 'doctor');
+    const instGiq = hasOnlyDoctor
+      ? null
+      : instrumentadoresOptions.value.find(i => {
+          const optName = (i.nombre || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+          return optName === normErpName || (optName.length > 3 && (optName.includes(normErpName) || normErpName.includes(optName)));
+        });
 
     if (instGiq && instGiq.dni) {
       item.matchedInstrumentador = {
         dni: String(instGiq.dni).replace(/\D/g, ''),
-        nombre: instGiq.nombre || erpMatch.instrumentadorNombre
+        nombre: instGiq.nombre || erpMatch.instrumentadorNombre,
+        ...(erpMatch.ossumLiquidaciones ? { ossumLiquidaciones: erpMatch.ossumLiquidaciones } : {}),
       };
-      item.matchType = 'libro_mayor';
+      item.matchType = erpMatch.ossumLiquidaciones ? 'ossum_lote' : 'libro_mayor';
+    } else if (Array.isArray(erpMatch.ossumLiquidaciones) && erpMatch.ossumLiquidaciones.length > 0) {
+      item.matchedInstrumentador = {
+        dni: `ossum:${erpMatch.cuitCuil || normErpName}`,
+        nombre: erpMatch.instrumentadorNombre,
+        isOssumOnly: true,
+        ossumLiquidaciones: erpMatch.ossumLiquidaciones,
+      };
+      item.matchType = 'ossum_lote';
     } else {
       item.matchedInstrumentador = null;
       item.matchType = 'unmatched';
@@ -4416,24 +4699,33 @@ const ejecutarConfirmacionConciliacion = async (allowZero = false) => {
       activeFile.value.observaciones ? `Notas: ${activeFile.value.observaciones}` : ''
     ].filter(Boolean).join(' | ');
 
-    const ordenDePago = {
-      monto_total_general: activeAsignadoMonto.value,
-      comprobante_object_key: objectKey,
-      notas: notasConciliacion,
-      pagos: [
-        {
-          instrumentador_dni: activeFile.value.matchedInstrumentador.dni,
-          monto_total_instrumentador: activeAsignadoMonto.value,
-          cirugias: targetCirugias.map(c => ({
-            id: c.id,
-            monto: Number(c.parte1) || 0
-          }))
-        }
-      ]
-    };
+    const isOssumOnly = Boolean(
+      activeFile.value?.matchedInstrumentador?.isOssumOnly ||
+      String(activeFile.value?.matchedInstrumentador?.dni || '').startsWith('ossum:')
+    );
 
-    const { data: newOrdenId, error: rpcErr } = await supabase.rpc('registrar_orden_de_pago', { p_orden: ordenDePago });
-    if (rpcErr) throw rpcErr;
+    let newOrdenId = null;
+    if (!isOssumOnly && targetCirugias.length > 0) {
+      const ordenDePago = {
+        monto_total_general: activeAsignadoMonto.value,
+        comprobante_object_key: objectKey,
+        notas: notasConciliacion,
+        pagos: [
+          {
+            instrumentador_dni: activeFile.value.matchedInstrumentador.dni,
+            monto_total_instrumentador: activeAsignadoMonto.value,
+            cirugias: targetCirugias.map(c => ({
+              id: c.id,
+              monto: Number(c.parte1) || 0
+            }))
+          }
+        ]
+      };
+
+      const { data, error: rpcErr } = await supabase.rpc('registrar_orden_de_pago', { p_orden: ordenDePago });
+      if (rpcErr) throw rpcErr;
+      newOrdenId = data;
+    }
 
     if (activeFile.value) {
       activeFile.value.isConfirmed = true;
@@ -4441,8 +4733,15 @@ const ejecutarConfirmacionConciliacion = async (allowZero = false) => {
       activeFile.value.uploadedObjectKey = objectKey;
     }
 
-    // Notificación automática al instrumentador (Resend Email + Web Push)
-    if (objectKey && activeFile.value?.matchedInstrumentador?.dni) {
+    // Notificar estado sanitizado "cobrada" hacia OSSUM COR
+    await notifyOssumLiquidationsPaid({
+      fileItem: activeFile.value,
+      objectKey,
+      totalPaid: activeAsignadoMonto.value || activeTransferMonto.value,
+    });
+
+    // Notificación automática al instrumentador (Resend Email + Web Push) solo si tiene DNI GIQ
+    if (objectKey && !isOssumOnly && activeFile.value?.matchedInstrumentador?.dni) {
       const nombresPacientes = Array.isArray(targetCirugias)
         ? targetCirugias.map(c => {
             const pName = c.paciente_nombre || c.paciente || '';

@@ -9,6 +9,8 @@ const corsHeaders = {
 
 const OSSUM_LIQUIDACIONES_URL =
   "https://ossum-corev1-qlls.vercel.app/api/integrations/giq/liquidaciones";
+const OSSUM_COBRAR_URL =
+  "https://ossum-corev1-qlls.vercel.app/api/integrations/giq/liquidaciones/cobrar";
 
 const ALLOWED_PARAMS = [
   "numero",
@@ -67,9 +69,67 @@ serve(async (req: Request) => {
       return jsonResponse({ success: false, error: "Acceso no autorizado" }, 401);
     }
 
-    // 2. Construir query params hacia OSSUM COR (soporta GET query o POST body)
+    // 2. Acción POST 'cobrar': notificar estado sanitizado "cobrada" hacia OSSUM COR
     const url = new URL(req.url);
     const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+
+    if (req.method === "POST" && body?.action === "cobrar") {
+      const liquidationNumero = String(body.liquidation_numero || "").trim();
+      const paidAmount = Number(body.paid_amount || 0);
+      if (!liquidationNumero || paidAmount <= 0) {
+        return jsonResponse(
+          { success: false, error: "Se requiere liquidation_numero y paid_amount > 0" },
+          400
+        );
+      }
+
+      const sanitizedPayload = {
+        event: "liquidation.paid",
+        idempotency_key: String(body.idempotency_key || crypto.randomUUID()),
+        liquidation_numero: liquidationNumero,
+        lote_numero: body.lote_numero ? String(body.lote_numero).trim() : null,
+        kind: body.kind ? String(body.kind).trim() : "instrumentator",
+        estado: "cobrada",
+        paid_amount: paidAmount,
+        paid_at: body.paid_at || new Date().toISOString(),
+        operation_number: body.operation_number ? String(body.operation_number).trim() : null,
+        receipt_url: body.receipt_url ? String(body.receipt_url).trim() : null,
+      };
+
+      const cobrarRes = await fetch(OSSUM_COBRAR_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${webhookSecret}`,
+          "X-GIQ-Secret": webhookSecret,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(sanitizedPayload),
+      });
+
+      const ctCobrar = cobrarRes.headers.get("content-type") || "";
+      if (cobrarRes.status === 404 && ctCobrar.includes("text/html")) {
+        return jsonResponse({
+          success: false,
+          pendingOssumEndpoint: true,
+          error: "Endpoint /api/integrations/giq/liquidaciones/cobrar aún no está desplegado en OSSUM COR.",
+        });
+      }
+
+      const cobrarData = await cobrarRes.json().catch(() => null);
+      if (!cobrarRes.ok) {
+        return jsonResponse(
+          {
+            success: false,
+            error: cobrarData?.error || cobrarData?.message || `OSSUM HTTP ${cobrarRes.status}`,
+          },
+          cobrarRes.status
+        );
+      }
+
+      return jsonResponse({ success: true, data: cobrarData?.data ?? cobrarData });
+    }
+
+    // 3. Consulta GET hacia OSSUM COR (soporta GET query o POST body)
     const qs = new URLSearchParams();
 
     for (const key of ALLOWED_PARAMS) {

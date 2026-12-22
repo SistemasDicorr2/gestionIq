@@ -800,12 +800,14 @@
   "798": "IncidenceFilterBar.vue",
   "799": "Frame worker — faceless-explainer delta",
   "800": "SKILL.md",
-  "801": "fetchInstrumentadores",
-  "802": "EmailEnvioExitosoModal.vue",
+  "801": "NewInstrumentadorModal.vue",
+  "802": "ejecutarConfirmacionConciliacion",
   "803": "Watchers",
   "804": "close",
   "805": "error",
   "806": "index.ts",
   "807": "fetchData",
-  "808": "formatDate"
+  "808": "formatDate",
+  "809": "1. THE THREE DIALS (Core Configuration)",
+  "810": "SKILL.md"
 }
