@@ -157,7 +157,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onUnmounted, markRaw, watchEffect, defineComponent, h } from 'vue';
+import { ref, reactive, computed, nextTick, onUnmounted, markRaw, watchEffect, defineComponent, h } from 'vue';
 import { useStorage } from '@vueuse/core';
 import { supabase } from '../services/supabase.js';
 import { useToast } from 'vue-toastification';
@@ -275,9 +275,29 @@ const findFirstInvalidStep = () => {
   return 2;
 };
 
+const scrollToFirstError = async () => {
+  await nextTick();
+  const fieldSelectorMap = {
+    consumo_realizado: '#consumo_realizado',
+    tipo_logistica: '#con_logistica',
+    acepta_terminos: '#acepta_terminos',
+  };
+  const firstErrorKey = Object.keys(errors)[0];
+  const targetEl =
+    (firstErrorKey && fieldSelectorMap[firstErrorKey] && document.querySelector(fieldSelectorMap[firstErrorKey])) ||
+    document.querySelector('main .text-rose-500, main .border-rose-500');
+  if (targetEl) {
+    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (typeof targetEl.focus === 'function') {
+      targetEl.focus({ preventScroll: true });
+    }
+  }
+};
+
 const handleSubmit = async () => {
   if (!validateForm()) {
     currentStep.value = findFirstInvalidStep();
+    scrollToFirstError();
     return;
   }
   
