@@ -59,6 +59,19 @@
         @export="handleExport"
       />
 
+      <div v-if="!loading && inactiveOrConsolidatedCount > 0" class="flex items-center justify-end">
+        <button
+          type="button"
+          @click="showInactive = !showInactive"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer"
+          :class="showInactive
+            ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800'
+            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50'"
+        >
+          <span>{{ showInactive ? 'Ocultar' : 'Mostrar' }} inactivos / consolidados ({{ inactiveOrConsolidatedCount }})</span>
+        </button>
+      </div>
+
       <div v-if="loading" class="space-y-4">
         <SkeletonLoader v-for="n in 5" :key="`skel-${n}`" />
       </div>
@@ -101,8 +114,27 @@
                         {{ getInitials(iq.nombre_completo) }}
                       </div>
                       <div>
-                        <p class="text-sm font-semibold text-slate-900 dark:text-white">
-                          {{ capitalizeName(iq.nombre_completo) }}
+                        <p class="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
+                          <span>{{ capitalizeName(iq.nombre_completo) }}</span>
+                          <span
+                            v-if="iq.estado_identidad === 'consolidado'"
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                            :title="`Consolidado hacia DNI ${iq.merged_into_dni || ''}`"
+                          >
+                            Consolidado → {{ iq.merged_into_dni }}
+                          </span>
+                          <span
+                            v-else-if="iq.activo === false || iq.estado_identidad === 'inactivo'"
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
+                          >
+                            Inactivo
+                          </span>
+                          <span
+                            v-else-if="iq.estado_identidad === 'pendiente_revision'"
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
+                          >
+                            Revisión
+                          </span>
                         </p>
                         <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
                           <p class="text-xs text-slate-500 dark:text-slate-400">
@@ -279,8 +311,20 @@
                   {{ getInitials(iq.nombre_completo) }}
                 </div>
                 <div>
-                  <h3 class="font-bold text-slate-900 dark:text-white text-base">
-                    {{ capitalizeName(iq.nombre_completo) }}
+                  <h3 class="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2 flex-wrap">
+                    <span>{{ capitalizeName(iq.nombre_completo) }}</span>
+                    <span
+                      v-if="iq.estado_identidad === 'consolidado'"
+                      class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                    >
+                      Consolidado → {{ iq.merged_into_dni }}
+                    </span>
+                    <span
+                      v-else-if="iq.activo === false || iq.estado_identidad === 'inactivo'"
+                      class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
+                    >
+                      Inactivo
+                    </span>
                   </h3>
                   <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
                     <p class="text-xs text-slate-500">DNI: {{ iq.dni || 'N/A' }}</p>
@@ -605,6 +649,7 @@ const selectedAccessToken = ref('');
 const selectedInstrumentador = ref(null);
 const currentPage = ref(1);
 const itemsPerPage = ref(10);
+const showInactive = ref(false);
 const copiedDni = ref(null);
 const copiedNotifDni = ref(null);
 const isShareModalOpen = ref(false);
@@ -821,6 +866,9 @@ const fetchInstrumentadores = async () => {
       return {
         ...directInfo,
         ...iq,
+        activo: directInfo.activo !== undefined ? directInfo.activo : (iq.activo !== undefined ? iq.activo : true),
+        estado_identidad: directInfo.estado_identidad || iq.estado_identidad || 'activo',
+        merged_into_dni: directInfo.merged_into_dni || iq.merged_into_dni || null,
         email: finalEmail,
         telefono: directInfo.telefono || iq.telefono || null,
         cuil: directInfo.cuil || iq.cuil || null,
@@ -1028,8 +1076,19 @@ const openPortalDirect = async (instrumentador) => {
   window.open(`${window.location.origin}/resumen/${token}`, '_blank');
 };
 
+const inactiveOrConsolidatedCount = computed(() =>
+  instrumentadores.value.filter(
+    iq => iq.activo === false || (iq.estado_identidad && iq.estado_identidad !== 'activo')
+  ).length
+);
+
 const processedInstrumentadores = computed(() => {
   let processed = [...instrumentadores.value];
+  if (!showInactive.value) {
+    processed = processed.filter(
+      iq => iq.activo !== false && (!iq.estado_identidad || iq.estado_identidad === 'activo')
+    );
+  }
   if (filters.value.searchTerm) {
     const term = filters.value.searchTerm.toLowerCase();
     processed = processed.filter(iq => 
