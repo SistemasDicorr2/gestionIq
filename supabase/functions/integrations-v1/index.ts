@@ -155,7 +155,7 @@ serve(async (req: Request) => {
     const keyHash = await sha256Hex(apiKey.trim());
     const { data: keyRecord, error: keyErr } = await supabase
       .from("api_integration_keys")
-      .select("id, client_name, scopes, active")
+      .select("id, client_name, scopes, active, ossum_company_id")
       .eq("key_hash", keyHash)
       .eq("active", true)
       .maybeSingle();
@@ -904,10 +904,42 @@ serve(async (req: Request) => {
     }
 
     // =========================================================================
+    // Helper de aislamiento por empresa para endpoints de instrumentadores
+    // Política explícita:
+    //   - Si api_integration_keys.ossum_company_id está definido, la credencial
+    //     queda fijada a esa empresa (403 si solicita otra distinta).
+    //   - Los registros legacy con ossum_company_id IS NULL solo se incluyen si
+    //     include_unassigned !== 'false'. Nunca se exponen registros de otra empresa.
+    // =========================================================================
+    const resolveCompanyScope = (requestedCompanyId: string | null | undefined) => {
+      const keyCompany = keyRecord.ossum_company_id ? String(keyRecord.ossum_company_id).trim() : "";
+      const reqCompany = requestedCompanyId ? String(requestedCompanyId).trim() : "";
+      if (keyCompany && reqCompany && keyCompany !== reqCompany) {
+        return { error: "API Key no autorizada para la empresa solicitada", companyId: null };
+      }
+      return { error: null, companyId: keyCompany || reqCompany || null };
+    };
+
+    const applyCompanyFilter = <T extends { or: (f: string) => T }>(
+      query: T,
+      companyId: string | null,
+      includeUnassigned: boolean
+    ): T => {
+      if (!companyId) return query;
+      if (includeUnassigned) {
+        return query.or(`ossum_company_id.eq.${companyId},ossum_company_id.is.null`);
+      }
+      return query.or(`ossum_company_id.eq.${companyId}`);
+    };
+
+    // =========================================================================
     // GET /instrumentadores — Listado vigente de activos (excluye inactivos/consolidados/pendientes)
     // =========================================================================
     if (req.method === "GET" && routePath === "/instrumentadores") {
-      const companyId = urlObj.searchParams.get("company_id")?.trim() || "";
+      const scope = resolveCompanyScope(urlObj.searchParams.get("company_id"));
+      if (scope.error) return jsonResponse({ success: false, error: scope.error }, 403);
+
+      const includeUnassigned = urlObj.searchParams.get("include_unassigned") !== "false";
       let query = supabase
         .from("instrumentadores")
         .select("id, dni, nombre_completo, email, telefono, lugar_trabajo, cuil, banco, cbu, alias_bancario, ossum_contact_id, ossum_company_id, created_at, updated_at")
@@ -915,9 +947,7 @@ serve(async (req: Request) => {
         .eq("estado_identidad", "activo")
         .order("nombre_completo", { ascending: true });
 
-      if (companyId) {
-        query = query.or(`ossum_company_id.eq.${companyId},ossum_company_id.is.null`);
-      }
+      query = applyCompanyFilter(query, scope.companyId, includeUnassigned);
 
       const { data, error } = await query;
       if (error) return jsonResponse({ success: false, error: error.message }, 500);
@@ -928,12 +958,19 @@ serve(async (req: Request) => {
     // GET /instrumentadores/sync-status — Desactivaciones y consolidaciones verificadas
     // =========================================================================
     if (req.method === "GET" && routePath === "/instrumentadores/sync-status") {
-      const { data, error } = await supabase
+      const scope = resolveCompanyScope(urlObj.searchParams.get("company_id"));
+      if (scope.error) return jsonResponse({ success: false, error: scope.error }, 403);
+
+      const includeUnassigned = urlObj.searchParams.get("include_unassigned") !== "false";
+      let query = supabase
         .from("instrumentadores")
         .select("id, dni, nombre_completo, activo, estado_identidad, merged_into_dni, merged_into_id, desactivado_at, motivo_desactivacion, ossum_contact_id, ossum_company_id, updated_at")
         .neq("estado_identidad", "activo")
         .order("updated_at", { ascending: false });
 
+      query = applyCompanyFilter(query, scope.companyId, includeUnassigned);
+
+      const { data, error } = await query;
       if (error) return jsonResponse({ success: false, error: error.message }, 500);
       return jsonResponse({ success: true, data: data || [] });
     }
@@ -942,11 +979,18 @@ serve(async (req: Request) => {
     // GET /instrumentadores/audit-dry-run — Auditoría read-only de identidades
     // =========================================================================
     if (req.method === "GET" && routePath === "/instrumentadores/audit-dry-run") {
-      const { data: rows, error } = await supabase
+      const scope = resolveCompanyScope(urlObj.searchParams.get("company_id"));
+      if (scope.error) return jsonResponse({ success: false, error: scope.error }, 403);
+
+      const includeUnassigned = urlObj.searchParams.get("include_unassigned") !== "false";
+      let query = supabase
         .from("instrumentadores")
-        .select("id, dni, nombre_completo, email, cuil, cbu, activo, estado_identidad, merged_into_dni, ossum_contact_id, created_at")
+        .select("id, dni, nombre_completo, email, cuil, cbu, activo, estado_identidad, merged_into_dni, ossum_contact_id, ossum_company_id, created_at")
         .order("created_at", { ascending: true });
 
+      query = applyCompanyFilter(query, scope.companyId, includeUnassigned);
+
+      const { data: rows, error } = await query;
       if (error) return jsonResponse({ success: false, error: error.message }, 500);
 
       const all = rows || [];
@@ -958,7 +1002,8 @@ serve(async (req: Request) => {
       const byCanonical8 = new Map<string, typeof all>();
       const equivalenciasDniCuil: Record<string, unknown>[] = [];
       const conflictosDocumentales: Record<string, unknown>[] = [];
-      const posiblesErroresTipeo: Record<string, unknown>[] = [];
+      const posiblesErroresTipeoActivos: Record<string, unknown>[] = [];
+      const diferenciasConsolidadas: Record<string, unknown>[] = [];
       const registrosRevision: Record<string, unknown>[] = [];
 
       for (const r of all) {
@@ -1007,23 +1052,36 @@ serve(async (req: Request) => {
         }
       }
 
-      // Detectar posibles errores de tipeo (distancia de 1 dígito + mismo nombre normalizado)
-      const activeWithCanon = all
+      // Separar errores de tipeo entre personas ACTIVAS vs diferencias ya CONSOLIDADAS
+      const withCanon = all
         .map((r) => ({ row: r, norm: normalizeArDocument(r.dni), normName: normalizeNameForTypoCheck(r.nombre_completo) }))
         .filter((x) => x.norm.valid && x.norm.dniCanonical8 && x.normName);
 
-      for (let i = 0; i < activeWithCanon.length; i++) {
-        for (let j = i + 1; j < activeWithCanon.length; j++) {
-          const a = activeWithCanon[i];
-          const b = activeWithCanon[j];
+      for (let i = 0; i < withCanon.length; i++) {
+        for (let j = i + 1; j < withCanon.length; j++) {
+          const a = withCanon[i];
+          const b = withCanon[j];
           if (a.norm.dniCanonical8 !== b.norm.dniCanonical8 &&
               a.normName === b.normName &&
               hammingDistance(a.norm.dniCanonical8!, b.norm.dniCanonical8!) === 1) {
-            posiblesErroresTipeo.push({
-              nombre_normalizado: a.normName,
-              dni_a: a.row.dni,
-              dni_b: b.row.dni,
-            });
+            const aCons = a.row.estado_identidad === "consolidado" && a.row.merged_into_dni === b.row.dni;
+            const bCons = b.row.estado_identidad === "consolidado" && b.row.merged_into_dni === a.row.dni;
+            if (aCons || bCons) {
+              diferenciasConsolidadas.push({
+                nombre_normalizado: a.normName,
+                dni_origen: aCons ? a.row.dni : b.row.dni,
+                dni_destino: aCons ? b.row.dni : a.row.dni,
+              });
+            } else if (
+              a.row.activo !== false && a.row.estado_identidad === "activo" &&
+              b.row.activo !== false && b.row.estado_identidad === "activo"
+            ) {
+              posiblesErroresTipeoActivos.push({
+                nombre_normalizado: a.normName,
+                dni_a: a.row.dni,
+                dni_b: b.row.dni,
+              });
+            }
           }
         }
       }
@@ -1031,6 +1089,7 @@ serve(async (req: Request) => {
       return jsonResponse({
         success: true,
         dry_run: true,
+        company_scope: scope.companyId,
         summary: {
           total_instrumentadores: all.length,
           activos,
@@ -1040,7 +1099,8 @@ serve(async (req: Request) => {
           dni_duplicados: dniDuplicados.length,
           equivalencias_dni_cuil: equivalenciasDniCuil.length,
           conflictos_documentales: conflictosDocumentales.length,
-          posibles_errores_tipeo: posiblesErroresTipeo.length,
+          posibles_errores_tipeo: posiblesErroresTipeoActivos.length,
+          diferencias_consolidadas: diferenciasConsolidadas.length,
           registros_pendientes_revision: registrosRevision.length,
           fichas_excluidas_ossum: inactivos + consolidados + pendientesRevision,
         },
@@ -1048,17 +1108,22 @@ serve(async (req: Request) => {
           dni_duplicados: dniDuplicados,
           equivalencias_dni_cuil: equivalenciasDniCuil.slice(0, 50),
           conflictos_documentales: conflictosDocumentales,
-          posibles_errores_tipeo: posiblesErroresTipeo,
+          posibles_errores_tipeo: posiblesErroresTipeoActivos,
+          diferencias_consolidadas: diferenciasConsolidadas,
           registros_pendientes_revision: registrosRevision,
         },
       });
     }
 
     // =========================================================================
-    // POST /instrumentadores/sync — Sincronización fill_missing con resolución documental
+    // POST /instrumentadores/sync — Sincronización transaccional fill_missing (lock compartido)
     // =========================================================================
     if (req.method === "POST" && routePath === "/instrumentadores/sync") {
       const body = await req.json().catch(() => null);
+      const bodyCompanyId = body && typeof body === "object" && !Array.isArray(body) ? body.company_id : null;
+      const scope = resolveCompanyScope(bodyCompanyId || urlObj.searchParams.get("company_id"));
+      if (scope.error) return jsonResponse({ success: false, error: scope.error }, 403);
+
       const rawItems = Array.isArray(body)
         ? body
         : Array.isArray(body?.items)
@@ -1074,54 +1139,6 @@ serve(async (req: Request) => {
         );
       }
 
-      const SYNC_FIELDS = [
-        "nombre_completo",
-        "email",
-        "telefono",
-        "lugar_trabajo",
-        "cuil",
-        "banco",
-        "cbu",
-        "alias_bancario",
-      ] as const;
-
-      const cleanStr = (val: unknown): string =>
-        val === null || val === undefined ? "" : String(val).trim();
-      const isEmpty = (val: unknown): boolean => cleanStr(val) === "";
-
-      const { data: allRows, error: fetchErr } = await supabase
-        .from("instrumentadores")
-        .select("id, dni, nombre_completo, email, telefono, lugar_trabajo, cuil, banco, cbu, alias_bancario, activo, estado_identidad, merged_into_dni, ossum_contact_id");
-
-      if (fetchErr) return jsonResponse({ success: false, error: fetchErr.message }, 500);
-
-      const byDniExact = new Map<string, Record<string, unknown>>();
-      const byCanonical8 = new Map<string, Record<string, unknown>[]>();
-      const byOssumContact = new Map<string, Record<string, unknown>>();
-
-      const indexRow = (row: Record<string, unknown>) => {
-        const dniKey = String(row.dni);
-        byDniExact.set(dniKey, row);
-        if (row.ossum_contact_id) byOssumContact.set(String(row.ossum_contact_id), row);
-
-        const normDni = normalizeArDocument(row.dni);
-        if (normDni.valid && normDni.dniCanonical8) {
-          const list = byCanonical8.get(normDni.dniCanonical8) || [];
-          list.push(row);
-          byCanonical8.set(normDni.dniCanonical8, list);
-        }
-        if (row.cuil) {
-          const normCuil = normalizeArDocument(row.cuil);
-          if (normCuil.valid && normCuil.dniCanonical8 && normCuil.dniCanonical8 !== normDni.dniCanonical8) {
-            const list = byCanonical8.get(normCuil.dniCanonical8) || [];
-            list.push(row);
-            byCanonical8.set(normCuil.dniCanonical8, list);
-          }
-        }
-      };
-
-      for (const row of allRows || []) indexRow(row);
-
       let created = 0;
       let updated = 0;
       let skipped = 0;
@@ -1135,110 +1152,34 @@ serve(async (req: Request) => {
         }
 
         const rec = item as Record<string, unknown>;
-        const normDni = normalizeArDocument(rec.dni);
-        const normCuil = rec.cuil ? normalizeArDocument(rec.cuil) : null;
-
-        if (!normDni.valid || !normDni.dniCanonical8 || !normDni.dniStorage) {
+        const itemScope = resolveCompanyScope(
+          rec.ossum_company_id ? String(rec.ossum_company_id) : scope.companyId
+        );
+        if (itemScope.error) {
           conflicts++;
           continue;
         }
 
-        if (normCuil && (!normCuil.valid || normCuil.dniCanonical8 !== normDni.dniCanonical8)) {
-          conflicts++;
-          continue;
+        const { data: syncRes, error: syncErr } = await supabase.rpc("sync_instrumentador_from_ossum", {
+          p_item: rec,
+          p_company_id: itemScope.companyId,
+        });
+
+        if (syncErr) {
+          return jsonResponse({ success: false, error: syncErr.message }, 500);
         }
 
-        // 1. Verificar vinculación previa por ossum_contact_id
-        const ossumId = cleanStr(rec.ossum_contact_id);
-        let matched: Record<string, unknown> | undefined = ossumId ? byOssumContact.get(ossumId) : undefined;
-
-        // 2. Buscar documentos equivalentes por dniCanonical8
-        if (!matched) {
-          const candidates = byCanonical8.get(normDni.dniCanonical8) || [];
-          if (candidates.length > 1) {
-            conflicts++;
-            continue;
-          }
-          matched = candidates[0];
-        }
-
-        // 3. Seguir consolidación si aplica (hasta 10 saltos)
-        if (matched && matched.estado_identidad === "consolidado" && matched.merged_into_dni) {
-          let hops = 0;
-          let curr: Record<string, unknown> | undefined = matched;
-          while (curr && curr.estado_identidad === "consolidado" && curr.merged_into_dni && hops < 10) {
-            hops++;
-            curr = byDniExact.get(String(curr.merged_into_dni));
-          }
-          matched = curr;
-        }
-
-        if (matched) {
-          // 4. Nunca reactivar automáticamente registros inactivos o pendientes de revisión
-          const estado = String(matched.estado_identidad || (matched.activo === false ? "inactivo" : "activo"));
-          if (estado !== "activo" || matched.activo === false) {
-            skippedInactive++;
-            continue;
-          }
-
-          const patch: Record<string, string> = {};
-          for (const field of SYNC_FIELDS) {
-            const incoming = cleanStr(rec[field]);
-            if (incoming && isEmpty(matched[field])) {
-              patch[field] = incoming;
-            }
-          }
-          if (ossumId && isEmpty(matched.ossum_contact_id)) {
-            patch.ossum_contact_id = ossumId;
-          }
-
-          if (Object.keys(patch).length > 0) {
-            const { error: updErr } = await supabase
-              .from("instrumentadores")
-              .update(patch)
-              .eq("dni", matched.dni);
-            if (updErr) return jsonResponse({ success: false, error: updErr.message }, 500);
-            Object.assign(matched, patch);
-            updated++;
-          } else {
-            skipped++;
-          }
-        } else {
-          // 5. Crear únicamente si realmente falta el instrumentador
-          const nombre = cleanStr(rec.nombre_completo);
-          if (!nombre) {
-            skipped++;
-            continue;
-          }
-
-          const newRow: Record<string, unknown> = {
-            dni: normDni.dniStorage,
-            nombre_completo: nombre,
-            activo: true,
-            estado_identidad: "activo",
-            origen_registro: "ossum_cor",
-          };
-          if (ossumId) newRow.ossum_contact_id = ossumId;
-          if (normDni.cuit && !rec.cuil) newRow.cuil = normDni.cuit;
-          for (const field of SYNC_FIELDS) {
-            if (field === "nombre_completo") continue;
-            const incoming = cleanStr(rec[field]);
-            if (incoming) newRow[field] = incoming;
-          }
-
-          const { data: insertedRow, error: insErr } = await supabase
-            .from("instrumentadores")
-            .insert(newRow)
-            .select("id, dni, nombre_completo, email, telefono, lugar_trabajo, cuil, banco, cbu, alias_bancario, activo, estado_identidad, merged_into_dni, ossum_contact_id")
-            .single();
-          if (insErr) return jsonResponse({ success: false, error: insErr.message }, 500);
-          if (insertedRow) indexRow(insertedRow);
-          created++;
-        }
+        const outcome = syncRes?.outcome;
+        if (outcome === "created") created++;
+        else if (outcome === "updated") updated++;
+        else if (outcome === "skipped_inactive") skippedInactive++;
+        else if (outcome === "conflict") conflicts++;
+        else skipped++;
       }
 
       return await saveIdempotent(200, {
         success: true,
+        company_scope: scope.companyId,
         created,
         updated,
         skipped,

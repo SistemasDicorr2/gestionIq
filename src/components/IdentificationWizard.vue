@@ -148,17 +148,29 @@
             </div>
 
             <div class="bg-slate-50 dark:bg-slate-950/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-              <h3 class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-3 text-center">Confirmación de Datos de Pago</h3>
+              <h3 class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-3 text-center">Estado de tu Legajo</h3>
               <div class="space-y-2 text-xs">
-                <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 py-1.5"><span class="font-bold text-slate-500 dark:text-slate-400">CUIT / CUIL:</span><span class="font-mono font-bold text-slate-900 dark:text-white">{{ instrumentador.cuil || 'Dato pendiente' }}</span></div>
-                <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 py-1.5"><span class="font-bold text-slate-500 dark:text-slate-400">CBU:</span><span class="font-mono font-bold text-slate-900 dark:text-white truncate max-w-[200px]">{{ instrumentador.cbu || 'Dato pendiente' }}</span></div>
-                <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 py-1.5"><span class="font-bold text-slate-500 dark:text-slate-400">Alias:</span><span class="font-mono font-bold text-slate-900 dark:text-white">{{ instrumentador.alias_bancario || 'Dato pendiente' }}</span></div>
-                <div class="flex justify-between items-center py-1.5"><span class="font-bold text-slate-500 dark:text-slate-400">Banco:</span><span class="font-bold text-slate-900 dark:text-white">{{ instrumentador.banco || 'Dato pendiente' }}</span></div>
+                <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 py-1.5">
+                  <span class="font-bold text-slate-500 dark:text-slate-400">DNI verificado:</span>
+                  <span class="font-mono font-bold text-slate-900 dark:text-white">{{ formatDniDisplay(instrumentador.dni) }}</span>
+                </div>
+                <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 py-1.5">
+                  <span class="font-bold text-slate-500 dark:text-slate-400">Correo de avisos:</span>
+                  <span class="font-bold" :class="instrumentador.tiene_email ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">
+                    {{ instrumentador.tiene_email ? 'Registrado' : 'Dato pendiente' }}
+                  </span>
+                </div>
+                <div class="flex justify-between items-center py-1.5">
+                  <span class="font-bold text-slate-500 dark:text-slate-400">Datos de cobro (CBU / Alias):</span>
+                  <span class="font-bold" :class="instrumentador.tiene_datos_bancarios ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">
+                    {{ instrumentador.tiene_datos_bancarios ? 'Registrados en legajo' : 'Dato pendiente' }}
+                  </span>
+                </div>
               </div>
             </div>
 
             <div class="text-center space-y-3">
-              <p class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">¿Estos datos son correctos?</p>
+              <p class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">¿Tus datos en Districorr siguen vigentes?</p>
               <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
                 <button @click="proceed" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 px-5 rounded-2xl shadow-sm transition-all active:scale-98 cursor-pointer">
                   ✅ Sí, continuar

@@ -14,6 +14,10 @@ const MIGRATION_PATH = path.resolve(
   process.cwd(),
   'supabase/migrations/20261223_instrumentadores_identity_hardening.sql'
 );
+const CODEX_MIGRATION_PATH = path.resolve(
+  process.cwd(),
+  'supabase/migrations/20261223_codex_review_identity_privacy_and_sync.sql'
+);
 
 async function setupSyntheticDb() {
   const db = new PGlite();
@@ -58,6 +62,13 @@ async function setupSyntheticDb() {
       url_firma TEXT
     );
 
+    CREATE TABLE public.api_integration_keys (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      client_name TEXT NOT NULL,
+      key_hash TEXT NOT NULL UNIQUE,
+      active BOOLEAN NOT NULL DEFAULT true
+    );
+
     CREATE TABLE public.captured_webhooks (
       id BIGSERIAL PRIMARY KEY,
       event TEXT NOT NULL,
@@ -79,6 +90,8 @@ async function setupSyntheticDb() {
 
   const migrationSql = fs.readFileSync(MIGRATION_PATH, 'utf8');
   await db.exec(migrationSql);
+  const codexSql = fs.readFileSync(CODEX_MIGRATION_PATH, 'utf8');
+  await db.exec(codexSql);
 
   await db.exec(`
     DROP TRIGGER IF EXISTS trg_notify_ossum_sheet_completed ON public.reportes;
@@ -135,11 +148,25 @@ test('PGlite: consulta read-only, equivalencia DNI/CUIT, not_found y confirmaci�
     ['32704238', 'Camila Gomez', 'camila@test.com', '27327042381', 'Galicia']
   );
 
-  // 1. DNI existente
+  // 1. DNI existente + minimización PII (sin email/cuil/cbu/alias/banco/id)
   const r1 = await db.query(`SELECT public.consultar_instrumentador_por_dni('32.704.238') AS res`);
   assert.equal(r1.rows[0].res.status, 'found');
   assert.equal(r1.rows[0].res.found, true);
   assert.equal(r1.rows[0].res.instrumentador.nombre_completo, 'Camila Gomez');
+  assert.equal(r1.rows[0].res.instrumentador.tiene_email, true);
+  assert.equal(r1.rows[0].res.instrumentador.tiene_datos_bancarios, true);
+  assert.equal(r1.rows[0].res.instrumentador.email, undefined);
+  assert.equal(r1.rows[0].res.instrumentador.cuil, undefined);
+  assert.equal(r1.rows[0].res.instrumentador.cbu, undefined);
+  assert.equal(r1.rows[0].res.instrumentador.banco, undefined);
+  assert.equal(r1.rows[0].res.instrumentador.id, undefined);
+
+  // Wrapper identificar_instrumentador_por_dni no debe auto-confirmar altas
+  const rWrap = await db.query(
+    `SELECT public.identificar_instrumentador_por_dni('40111222', 'Bypass Intento', 'b@test.com') AS res`
+  );
+  assert.equal(rWrap.rows[0].res.success, false);
+  assert.equal(rWrap.rows[0].res.status, 'confirmation_required');
 
   // 2. Equivalencia DNI ↔ CUIL personal (27-32704238-1 válido? verificamos dígito)
   // Construimos CUIT válido con prefijo 20 para 32704238: 20327042387
@@ -198,7 +225,7 @@ test('PGlite: consolidado, prevención de ciclos, inactivo sin consolidar y pres
   const resCons = await db.query(`SELECT public.consultar_instrumentador_por_dni('99681347') AS res`);
   assert.equal(resCons.rows[0].res.status, 'consolidated');
   assert.equal(resCons.rows[0].res.instrumentador.dni, '35681347');
-  assert.equal(resCons.rows[0].res.consolidated_from_dni, '99681347');
+  assert.equal(resCons.rows[0].res.instrumentador.email, undefined);
 
   // Inactivo sin consolidar devuelve inactive y no se reactiva ni duplica
   const resInact = await db.query(`SELECT public.consultar_instrumentador_por_dni('28999888') AS res`);
@@ -260,4 +287,58 @@ test('PGlite: alta simultánea desde dos dispositivos y webhook surgery.sheet_co
   assert.ok(hooks.rows[0].payload.data.instrumentador_id);
   assert.equal(hooks.rows[0].payload.data.instrumentador_dni, '33478829');
   assert.equal(hooks.rows[0].payload.data.instrumentador_dni_8, '33478829');
+});
+
+test('PGlite: concurrencia Wizard vs OSSUM sync, webhook consolidado y aislamiento por empresa', async () => {
+  const db = await setupSyntheticDb();
+
+  // Concurrencia simultánea entre alta desde Wizard y POST /instrumentadores/sync
+  const [wiz, oss] = await Promise.all([
+    db.query(`SELECT public.registrar_instrumentador_confirmado('34555666', 'Lucia Diaz', 'lucia@test.com', true) AS res`),
+    db.query(`SELECT public.sync_instrumentador_from_ossum($1::jsonb, 'comp_districorr') AS res`, [
+      JSON.stringify({ dni: '34555666', nombre_completo: 'Lucia Diaz', ossum_contact_id: 'cnt_1', cbu: '0000003100000000000001' }),
+    ]),
+  ]);
+  assert.equal(wiz.rows[0].res.success, true);
+  assert.ok(['created', 'updated', 'skipped'].includes(oss.rows[0].res.outcome));
+  const cnt = await db.query(`SELECT COUNT(*)::int AS c FROM public.instrumentadores WHERE dni = '34555666'`);
+  assert.equal(cnt.rows[0].c, 1);
+
+  // Documento contradictorio para un ossum_contact_id existente -> conflict
+  await db.query(
+    `UPDATE public.instrumentadores SET ossum_contact_id = 'cnt_locked', ossum_company_id = 'comp_districorr' WHERE dni = '34555666'`
+  );
+  const conflictDoc = await db.query(
+    `SELECT public.sync_instrumentador_from_ossum($1::jsonb, 'comp_districorr') AS res`,
+    [JSON.stringify({ dni: '34999000', nombre_completo: 'Otra Persona', ossum_contact_id: 'cnt_locked' })]
+  );
+  assert.equal(conflictDoc.rows[0].res.outcome, 'conflict');
+  assert.equal(conflictDoc.rows[0].res.reason, 'contradictory_document_for_ossum_contact_id');
+
+  // Aislamiento entre empresas
+  const wrongCo = await db.query(
+    `SELECT public.sync_instrumentador_from_ossum($1::jsonb, 'comp_otra_empresa') AS res`,
+    [JSON.stringify({ dni: '34555666', nombre_completo: 'Lucia Diaz' })]
+  );
+  assert.equal(wrongCo.rows[0].res.outcome, 'conflict');
+  assert.equal(wrongCo.rows[0].res.reason, 'company_scope_mismatch');
+
+  // Webhook surgery.sheet_completed usando DNI consolidado debe emitir dni_8 del DESTINO vigente
+  await db.query(
+    `INSERT INTO public.instrumentadores (dni, nombre_completo, activo, estado_identidad, merged_into_dni)
+     VALUES ('99555666', 'Lucia Viejo', false, 'consolidado', '34555666')`
+  );
+  await db.query(
+    `INSERT INTO public.reportes (id_cirugia, external_id, paciente, estado)
+     VALUES ('CX-300', 'ossum_cx_300', 'PACIENTE CONS', 'Pendiente')`
+  );
+  await db.query(
+    `UPDATE public.reportes
+     SET estado = 'Enviado', fecha_envio = now(), instrumentador_completado = 'Lucia Viejo', instrumentador_dni = '99555666'
+     WHERE id_cirugia = 'CX-300'`
+  );
+  const hooks = await db.query(`SELECT payload FROM public.captured_webhooks`);
+  assert.equal(hooks.rows[0].payload.data.instrumentador_dni, '34555666');
+  assert.equal(hooks.rows[0].payload.data.instrumentador_dni_8, '34555666');
+  assert.equal(hooks.rows[0].payload.data.instrumentador_dni_origen, '99555666');
 });

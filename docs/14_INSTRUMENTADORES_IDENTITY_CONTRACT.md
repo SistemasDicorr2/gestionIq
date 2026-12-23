@@ -1,7 +1,7 @@
-# Contrato de Identidad y Sincronización de Instrumentadores (DEV)
+# Contrato de Identidad y Sincronización de Instrumentadores (Gestión IQ)
 
-> **Estado:** Implementado en desarrollo y validado con pruebas sintéticas locales (`PGlite` + `node:test`).  
-> **Pendiente de aprobación:** Migración en Supabase PROD y deploy de `integrations-v1`.
+> **Estado:** Desplegado y verificado en producción (`main` `0b1043d`, Supabase `ugznvonyvtjfqskhubbi` y Edge Function `integrations-v1`).  
+> **Pendiente:** Coordinación final con `GIQ_INSTRUMENTADOR_IDENTITY_CONTRACT_V1.md` desde OSSUM COR.
 
 ## 1. Diagnóstico de causa raíz
 
@@ -25,52 +25,57 @@ Migración propuesta: [20261223_instrumentadores_identity_hardening.sql](file://
 - Trigger `trg_instrumentadores_consolidation_guard` impide autorreferencias, ciclos y destinos inactivos/inexistentes.
 - Datos históricos (`reportes`, `url_firma`, `reporte_evidencias`, `pagos`, `ordenes_de_pago`) se preservan intactos.
 
-## 3. RPCs de identificación
+## 3. RPCs de identificación y minimización PII
 
-- `public.consultar_instrumentador_por_dni(p_dni TEXT)` — **solo lectura** (`found`, `consolidated`, `inactive`, `not_found`, `pending_review`). Nunca expone datos de terceros.
-- `public.registrar_instrumentador_confirmado(p_dni TEXT, p_nombre_completo TEXT, p_email TEXT, p_confirmed BOOLEAN)` — requiere `p_confirmed = true`, toma `pg_advisory_xact_lock` por DNI canónico de 8 dígitos y revalida dentro de la transacción.
-- `public.identificar_instrumentador_por_dni(...)` — se conserva como wrapper compatible.
+- `public.consultar_instrumentador_por_dni(p_dni TEXT)` — **solo lectura** (`found`, `consolidated`, `inactive`, `not_found`, `pending_review`). Por minimización de datos para `anon`, devuelve únicamente `{ dni, nombre_completo, tiene_email, tiene_datos_bancarios }` (sin `email`, `cuil`, `cbu`, `alias_bancario`, `banco` ni `id`).
+- `public.registrar_instrumentador_confirmado(p_dni TEXT, p_nombre_completo TEXT, p_email TEXT, p_confirmed BOOLEAN)` — requiere `p_confirmed = true`, toma `pg_advisory_xact_lock(hashtext('inst_doc_' || v_dni_8))`, revalida dentro de la transacción y devuelve la misma respuesta mínima.
+- `public.identificar_instrumentador_por_dni(...)` — solo lectura cuando no recibe nombre; **rechaza** altas sin confirmación explícita (`confirmation_required`).
+- `public.resolve_instrumentador_identity(TEXT)` y `public.sync_instrumentador_from_ossum(JSONB, TEXT)` — ejecutables **únicamente** por `service_role` (revocados para `PUBLIC`, `anon`, `authenticated`).
+- `public.submit_ficha_cirugia(...)` — resuelve `instrumentador_dni` vía `resolve_instrumentador_identity`.
 
-## 4. Endpoints `integrations-v1`
+## 4. Endpoints `integrations-v1` y aislamiento por empresa
 
-- `GET /instrumentadores` (soporta `?company_id=...`): devuelve solo `activo = true` y `estado_identidad = 'activo'`.
-- `GET /instrumentadores/sync-status`: expone desactivaciones y consolidaciones verificadas (`merged_into_dni`, `merged_into_id`, `desactivado_at`, `motivo_desactivacion`).
-- `POST /instrumentadores/sync`: mantiene `fill_missing`, resuelve equivalencias DNI ↔ CUIT (prefijos `20/23/24/27` + módulo 11), sigue consolidaciones y nunca reactiva inactivos.
-- `GET /instrumentadores/audit-dry-run`: auditoría **read-only**.
+- **Aislamiento (`api_integration_keys.ossum_company_id`)**: si la API Key tiene `ossum_company_id` configurado, queda fijada a esa empresa (`403 Forbidden` si se solicita otra). Los registros legacy con `ossum_company_id IS NULL` se incluyen únicamente cuando `include_unassigned !== 'false'`.
+- `GET /instrumentadores`: devuelve solo `activo = true` y `estado_identidad = 'activo'` dentro del alcance de empresa.
+- `GET /instrumentadores/sync-status`: aplica el mismo alcance de empresa y expone desactivaciones/consolidaciones verificadas.
+- `POST /instrumentadores/sync`: mantiene `fill_missing` ejecutando `sync_instrumentador_from_ossum` (mismo lock transaccional `inst_doc_` que el wizard), valida contradicciones en `ossum_contact_id` y nunca reactiva inactivos.
+- `GET /instrumentadores/audit-dry-run`: auditoría **read-only** que separa `posibles_errores_tipeo` (solo entre activos) de `diferencias_consolidadas` y `conflictos_documentales`.
 
-### Ejemplo de respuesta `GET /instrumentadores/audit-dry-run`
+### Resultado real verificado (`GET /instrumentadores/audit-dry-run`)
 
 ```json
 {
   "success": true,
   "dry_run": true,
   "summary": {
-    "total_instrumentadores": 159,
-    "activos": 148,
-    "inactivos": 5,
-    "consolidados": 6,
+    "total_instrumentadores": 93,
+    "activos": 92,
+    "inactivos": 0,
+    "consolidados": 1,
     "pendientes_revision": 0,
     "dni_duplicados": 0,
-    "equivalencias_dni_cuil": 142,
+    "equivalencias_dni_cuil": 6,
     "conflictos_documentales": 0,
     "posibles_errores_tipeo": 1,
     "registros_pendientes_revision": 0,
-    "fichas_excluidas_ossum": 11
+    "fichas_excluidas_ossum": 1
   }
 }
 ```
+*(Nota: el caso `29881068 → 29881067` de Maria Elisabeth Casco ya quedó consolidado sin modificar reportes históricos.)*
 
 ## 5. Webhook `surgery.sheet_completed`
 
-Agrega de forma compatible dentro de `data`:
-- `instrumentador_id` (UUID estable)
-- `instrumentador_dni` (normalizado vigente)
-- `instrumentador_dni_8` (8 dígitos canónico para comparación)
+Agrega de forma compatible dentro de `data` (siempre resuelto al destino activo cuando hubo consolidación):
+- `instrumentador_id` (UUID estable del destino vigente)
+- `instrumentador_dni` (normalizado del destino vigente)
+- `instrumentador_dni_8` (8 dígitos canónico del destino vigente)
+- `instrumentador_dni_origen` (DNI histórico consolidado, solo si aplica)
 - `ossum_company_id`
 
-## 6. Pasos posteriores para validar antes de pasar a producción
+## 6. Estado actual y próximos pasos con OSSUM COR
 
-1. Ejecutar `GET /instrumentadores/audit-dry-run` en entorno aislado/copia para revisar `dni_duplicados`, `conflictos_documentales` y `posibles_errores_tipeo`.
-2. Aprobar y aplicar `20261223_instrumentadores_identity_hardening.sql` en Supabase (con backup previo).
-3. Desplegar `integrations-v1` y publicar frontend (`IdentificationWizard.vue`).
-4. Verificar `consultar_instrumentador_por_dni` y `GET /instrumentadores` antes de habilitar la sincronización en OSSUM COR.
+1. Migraciones `20261223_instrumentadores_identity_hardening.sql` y `20261223_submit_ficha_identity_resolution.sql` aplicadas en Supabase (`ugznvonyvtjfqskhubbi`).
+2. Edge Function `integrations-v1` desplegada con `GET /instrumentadores`, `GET /instrumentadores/sync-status`, `POST /instrumentadores/sync` (`fill_missing`) y `GET /instrumentadores/audit-dry-run`.
+3. Frontend desplegado en `main` (`IdentificationWizard.vue`, `documentNormalization.js` y `InstrumentadoresView.vue`).
+4. Resta validar los fixtures compartidos y `GIQ_INSTRUMENTADOR_IDENTITY_CONTRACT_V1.md` con el agente de OSSUM COR antes de habilitar sincronización automática o `mode: "ossum_master"`.
