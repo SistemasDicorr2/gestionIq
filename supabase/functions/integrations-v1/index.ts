@@ -27,6 +27,82 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
+// Normalización documental centralizada (compatible con OSSUM COR y PostgreSQL)
+const PERSONAL_CUIT_PREFIXES = new Set(["20", "23", "24", "27"]);
+const CUIT_WEIGHTS = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+
+function isValidCuitCheckDigit(digits11: string): boolean {
+  if (!/^\d{11}$/.test(digits11)) return false;
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    sum += Number(digits11[i]) * CUIT_WEIGHTS[i];
+  }
+  const mod = 11 - (sum % 11);
+  const expected = mod === 11 ? 0 : mod === 10 ? 9 : mod;
+  return Number(digits11[10]) === expected;
+}
+
+interface NormalizedDocument {
+  valid: boolean;
+  kind: "dni" | "cuit" | "invalid";
+  rawDigits: string;
+  dniStorage: string | null;
+  dniCanonical8: string | null;
+  cuit: string | null;
+  cuitValid: boolean | null;
+  reason: string | null;
+}
+
+function normalizeArDocument(raw: unknown): NormalizedDocument {
+  const rawDigits = String(raw ?? "").replace(/\D/g, "");
+  if (!rawDigits) {
+    return { valid: false, kind: "invalid", rawDigits: "", dniStorage: null, dniCanonical8: null, cuit: null, cuitValid: null, reason: "empty" };
+  }
+  if (rawDigits.length === 11) {
+    const prefix = rawDigits.slice(0, 2);
+    if (!PERSONAL_CUIT_PREFIXES.has(prefix)) {
+      return { valid: false, kind: "invalid", rawDigits, dniStorage: null, dniCanonical8: null, cuit: rawDigits, cuitValid: false, reason: "unsupported_cuit_prefix" };
+    }
+    if (!isValidCuitCheckDigit(rawDigits)) {
+      return { valid: false, kind: "invalid", rawDigits, dniStorage: null, dniCanonical8: null, cuit: rawDigits, cuitValid: false, reason: "invalid_cuit_check_digit" };
+    }
+    const middle8 = rawDigits.slice(2, 10);
+    const dniStorage = middle8.replace(/^0+/, "") || "0";
+    if (dniStorage.length < 7 || dniStorage.length > 8) {
+      return { valid: false, kind: "invalid", rawDigits, dniStorage: null, dniCanonical8: null, cuit: rawDigits, cuitValid: true, reason: "invalid_embedded_dni_length" };
+    }
+    return { valid: true, kind: "cuit", rawDigits, dniStorage, dniCanonical8: middle8, cuit: rawDigits, cuitValid: true, reason: null };
+  }
+  const stripped = rawDigits.replace(/^0+/, "");
+  if (rawDigits.length >= 7 && rawDigits.length <= 8 && stripped.length >= 7 && stripped.length <= 8) {
+    return { valid: true, kind: "dni", rawDigits, dniStorage: stripped, dniCanonical8: stripped.padStart(8, "0"), cuit: null, cuitValid: null, reason: null };
+  }
+  return { valid: false, kind: "invalid", rawDigits, dniStorage: null, dniCanonical8: null, cuit: null, cuitValid: null, reason: "invalid_length" };
+}
+
+function normalizeNameForTypoCheck(name: unknown): string {
+  return String(name ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean)
+    .sort()
+    .join(" ");
+}
+
+function hammingDistance(a: string, b: string): number {
+  if (a.length !== b.length) return 99;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) diff++;
+  }
+  return diff;
+}
+
 async function sha256Hex(input: string): Promise<string> {
   const bytes = new TextEncoder().encode(input);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -828,20 +904,158 @@ serve(async (req: Request) => {
     }
 
     // =========================================================================
-    // GET /instrumentadores — Listado completo del padrón
+    // GET /instrumentadores — Listado vigente de activos (excluye inactivos/consolidados/pendientes)
     // =========================================================================
     if (req.method === "GET" && routePath === "/instrumentadores") {
+      const companyId = urlObj.searchParams.get("company_id")?.trim() || "";
+      let query = supabase
+        .from("instrumentadores")
+        .select("id, dni, nombre_completo, email, telefono, lugar_trabajo, cuil, banco, cbu, alias_bancario, ossum_contact_id, ossum_company_id, created_at, updated_at")
+        .eq("activo", true)
+        .eq("estado_identidad", "activo")
+        .order("nombre_completo", { ascending: true });
+
+      if (companyId) {
+        query = query.or(`ossum_company_id.eq.${companyId},ossum_company_id.is.null`);
+      }
+
+      const { data, error } = await query;
+      if (error) return jsonResponse({ success: false, error: error.message }, 500);
+      return jsonResponse({ success: true, data: data || [] });
+    }
+
+    // =========================================================================
+    // GET /instrumentadores/sync-status — Desactivaciones y consolidaciones verificadas
+    // =========================================================================
+    if (req.method === "GET" && routePath === "/instrumentadores/sync-status") {
       const { data, error } = await supabase
         .from("instrumentadores")
-        .select("dni, nombre_completo, email, telefono, lugar_trabajo, cuil, banco, cbu, alias_bancario, created_at")
-        .order("nombre_completo", { ascending: true });
+        .select("id, dni, nombre_completo, activo, estado_identidad, merged_into_dni, merged_into_id, desactivado_at, motivo_desactivacion, ossum_contact_id, ossum_company_id, updated_at")
+        .neq("estado_identidad", "activo")
+        .order("updated_at", { ascending: false });
 
       if (error) return jsonResponse({ success: false, error: error.message }, 500);
       return jsonResponse({ success: true, data: data || [] });
     }
 
     // =========================================================================
-    // POST /instrumentadores/sync — Sincronización fill_missing desde OSSUM COR
+    // GET /instrumentadores/audit-dry-run — Auditoría read-only de identidades
+    // =========================================================================
+    if (req.method === "GET" && routePath === "/instrumentadores/audit-dry-run") {
+      const { data: rows, error } = await supabase
+        .from("instrumentadores")
+        .select("id, dni, nombre_completo, email, cuil, cbu, activo, estado_identidad, merged_into_dni, ossum_contact_id, created_at")
+        .order("created_at", { ascending: true });
+
+      if (error) return jsonResponse({ success: false, error: error.message }, 500);
+
+      const all = rows || [];
+      let activos = 0;
+      let inactivos = 0;
+      let consolidados = 0;
+      let pendientesRevision = 0;
+
+      const byCanonical8 = new Map<string, typeof all>();
+      const equivalenciasDniCuil: Record<string, unknown>[] = [];
+      const conflictosDocumentales: Record<string, unknown>[] = [];
+      const posiblesErroresTipeo: Record<string, unknown>[] = [];
+      const registrosRevision: Record<string, unknown>[] = [];
+
+      for (const r of all) {
+        const est = r.estado_identidad || (r.activo === false ? "inactivo" : "activo");
+        if (est === "activo" && r.activo !== false) activos++;
+        else if (est === "consolidado") consolidados++;
+        else if (est === "pendiente_revision") {
+          pendientesRevision++;
+          registrosRevision.push({ id: r.id, dni: r.dni, nombre_completo: r.nombre_completo, motivo: "estado_pendiente_revision" });
+        } else inactivos++;
+
+        const normDni = normalizeArDocument(r.dni);
+        if (!normDni.valid) {
+          conflictosDocumentales.push({ id: r.id, dni: r.dni, motivo: normDni.reason || "dni_invalido" });
+        } else if (normDni.dniCanonical8) {
+          const arr = byCanonical8.get(normDni.dniCanonical8) || [];
+          arr.push(r);
+          byCanonical8.set(normDni.dniCanonical8, arr);
+        }
+
+        if (r.cuil) {
+          const normCuil = normalizeArDocument(r.cuil);
+          if (!normCuil.valid) {
+            conflictosDocumentales.push({ id: r.id, dni: r.dni, cuil: r.cuil, motivo: normCuil.reason || "cuil_invalido" });
+          } else if (normDni.valid && normCuil.dniCanonical8 === normDni.dniCanonical8) {
+            equivalenciasDniCuil.push({ id: r.id, dni: r.dni, cuil: r.cuil, dni_canonical_8: normDni.dniCanonical8 });
+          } else if (normDni.valid && normCuil.dniCanonical8 !== normDni.dniCanonical8) {
+            conflictosDocumentales.push({
+              id: r.id,
+              dni: r.dni,
+              cuil: r.cuil,
+              motivo: "dni_y_cuil_no_coinciden",
+            });
+          }
+        }
+      }
+
+      const dniDuplicados: Record<string, unknown>[] = [];
+      for (const [canon8, group] of byCanonical8.entries()) {
+        if (group.length > 1) {
+          dniDuplicados.push({
+            dni_canonical_8: canon8,
+            cantidad: group.length,
+            dnis: group.map((g) => g.dni),
+          });
+        }
+      }
+
+      // Detectar posibles errores de tipeo (distancia de 1 dígito + mismo nombre normalizado)
+      const activeWithCanon = all
+        .map((r) => ({ row: r, norm: normalizeArDocument(r.dni), normName: normalizeNameForTypoCheck(r.nombre_completo) }))
+        .filter((x) => x.norm.valid && x.norm.dniCanonical8 && x.normName);
+
+      for (let i = 0; i < activeWithCanon.length; i++) {
+        for (let j = i + 1; j < activeWithCanon.length; j++) {
+          const a = activeWithCanon[i];
+          const b = activeWithCanon[j];
+          if (a.norm.dniCanonical8 !== b.norm.dniCanonical8 &&
+              a.normName === b.normName &&
+              hammingDistance(a.norm.dniCanonical8!, b.norm.dniCanonical8!) === 1) {
+            posiblesErroresTipeo.push({
+              nombre_normalizado: a.normName,
+              dni_a: a.row.dni,
+              dni_b: b.row.dni,
+            });
+          }
+        }
+      }
+
+      return jsonResponse({
+        success: true,
+        dry_run: true,
+        summary: {
+          total_instrumentadores: all.length,
+          activos,
+          inactivos,
+          consolidados,
+          pendientes_revision: pendientesRevision,
+          dni_duplicados: dniDuplicados.length,
+          equivalencias_dni_cuil: equivalenciasDniCuil.length,
+          conflictos_documentales: conflictosDocumentales.length,
+          posibles_errores_tipeo: posiblesErroresTipeo.length,
+          registros_pendientes_revision: registrosRevision.length,
+          fichas_excluidas_ossum: inactivos + consolidados + pendientesRevision,
+        },
+        details: {
+          dni_duplicados: dniDuplicados,
+          equivalencias_dni_cuil: equivalenciasDniCuil.slice(0, 50),
+          conflictos_documentales: conflictosDocumentales,
+          posibles_errores_tipeo: posiblesErroresTipeo,
+          registros_pendientes_revision: registrosRevision,
+        },
+      });
+    }
+
+    // =========================================================================
+    // POST /instrumentadores/sync — Sincronización fill_missing con resolución documental
     // =========================================================================
     if (req.method === "POST" && routePath === "/instrumentadores/sync") {
       const body = await req.json().catch(() => null);
@@ -875,30 +1089,44 @@ serve(async (req: Request) => {
         val === null || val === undefined ? "" : String(val).trim();
       const isEmpty = (val: unknown): boolean => cleanStr(val) === "";
 
-      const normalizedDnis = Array.from(
-        new Set(
-          rawItems
-            .map((it: Record<string, unknown>) => cleanStr(it?.dni).replace(/\D/g, ""))
-            .filter(Boolean)
-        )
-      );
+      const { data: allRows, error: fetchErr } = await supabase
+        .from("instrumentadores")
+        .select("id, dni, nombre_completo, email, telefono, lugar_trabajo, cuil, banco, cbu, alias_bancario, activo, estado_identidad, merged_into_dni, ossum_contact_id");
 
-      const existingMap = new Map<string, Record<string, unknown>>();
-      if (normalizedDnis.length > 0) {
-        const { data: existingRows, error: fetchErr } = await supabase
-          .from("instrumentadores")
-          .select("dni, nombre_completo, email, telefono, lugar_trabajo, cuil, banco, cbu, alias_bancario")
-          .in("dni", normalizedDnis);
+      if (fetchErr) return jsonResponse({ success: false, error: fetchErr.message }, 500);
 
-        if (fetchErr) return jsonResponse({ success: false, error: fetchErr.message }, 500);
-        for (const row of existingRows || []) {
-          existingMap.set(String(row.dni), row);
+      const byDniExact = new Map<string, Record<string, unknown>>();
+      const byCanonical8 = new Map<string, Record<string, unknown>[]>();
+      const byOssumContact = new Map<string, Record<string, unknown>>();
+
+      const indexRow = (row: Record<string, unknown>) => {
+        const dniKey = String(row.dni);
+        byDniExact.set(dniKey, row);
+        if (row.ossum_contact_id) byOssumContact.set(String(row.ossum_contact_id), row);
+
+        const normDni = normalizeArDocument(row.dni);
+        if (normDni.valid && normDni.dniCanonical8) {
+          const list = byCanonical8.get(normDni.dniCanonical8) || [];
+          list.push(row);
+          byCanonical8.set(normDni.dniCanonical8, list);
         }
-      }
+        if (row.cuil) {
+          const normCuil = normalizeArDocument(row.cuil);
+          if (normCuil.valid && normCuil.dniCanonical8 && normCuil.dniCanonical8 !== normDni.dniCanonical8) {
+            const list = byCanonical8.get(normCuil.dniCanonical8) || [];
+            list.push(row);
+            byCanonical8.set(normCuil.dniCanonical8, list);
+          }
+        }
+      };
+
+      for (const row of allRows || []) indexRow(row);
 
       let created = 0;
       let updated = 0;
       let skipped = 0;
+      let skippedInactive = 0;
+      let conflicts = 0;
 
       for (const item of rawItems) {
         if (!item || typeof item !== "object") {
@@ -907,57 +1135,116 @@ serve(async (req: Request) => {
         }
 
         const rec = item as Record<string, unknown>;
-        const dni = cleanStr(rec.dni).replace(/\D/g, "");
-        if (!dni) {
-          skipped++;
+        const normDni = normalizeArDocument(rec.dni);
+        const normCuil = rec.cuil ? normalizeArDocument(rec.cuil) : null;
+
+        if (!normDni.valid || !normDni.dniCanonical8 || !normDni.dniStorage) {
+          conflicts++;
           continue;
         }
 
-        const existing = existingMap.get(dni);
-        if (existing) {
+        if (normCuil && (!normCuil.valid || normCuil.dniCanonical8 !== normDni.dniCanonical8)) {
+          conflicts++;
+          continue;
+        }
+
+        // 1. Verificar vinculación previa por ossum_contact_id
+        const ossumId = cleanStr(rec.ossum_contact_id);
+        let matched: Record<string, unknown> | undefined = ossumId ? byOssumContact.get(ossumId) : undefined;
+
+        // 2. Buscar documentos equivalentes por dniCanonical8
+        if (!matched) {
+          const candidates = byCanonical8.get(normDni.dniCanonical8) || [];
+          if (candidates.length > 1) {
+            conflicts++;
+            continue;
+          }
+          matched = candidates[0];
+        }
+
+        // 3. Seguir consolidación si aplica (hasta 10 saltos)
+        if (matched && matched.estado_identidad === "consolidado" && matched.merged_into_dni) {
+          let hops = 0;
+          let curr: Record<string, unknown> | undefined = matched;
+          while (curr && curr.estado_identidad === "consolidado" && curr.merged_into_dni && hops < 10) {
+            hops++;
+            curr = byDniExact.get(String(curr.merged_into_dni));
+          }
+          matched = curr;
+        }
+
+        if (matched) {
+          // 4. Nunca reactivar automáticamente registros inactivos o pendientes de revisión
+          const estado = String(matched.estado_identidad || (matched.activo === false ? "inactivo" : "activo"));
+          if (estado !== "activo" || matched.activo === false) {
+            skippedInactive++;
+            continue;
+          }
+
           const patch: Record<string, string> = {};
           for (const field of SYNC_FIELDS) {
             const incoming = cleanStr(rec[field]);
-            if (incoming && isEmpty(existing[field])) {
+            if (incoming && isEmpty(matched[field])) {
               patch[field] = incoming;
             }
+          }
+          if (ossumId && isEmpty(matched.ossum_contact_id)) {
+            patch.ossum_contact_id = ossumId;
           }
 
           if (Object.keys(patch).length > 0) {
             const { error: updErr } = await supabase
               .from("instrumentadores")
               .update(patch)
-              .eq("dni", dni);
+              .eq("dni", matched.dni);
             if (updErr) return jsonResponse({ success: false, error: updErr.message }, 500);
-            existingMap.set(dni, { ...existing, ...patch });
+            Object.assign(matched, patch);
             updated++;
           } else {
             skipped++;
           }
         } else {
+          // 5. Crear únicamente si realmente falta el instrumentador
           const nombre = cleanStr(rec.nombre_completo);
           if (!nombre) {
             skipped++;
             continue;
           }
 
-          const newRow: Record<string, string> = { dni, nombre_completo: nombre };
+          const newRow: Record<string, unknown> = {
+            dni: normDni.dniStorage,
+            nombre_completo: nombre,
+            activo: true,
+            estado_identidad: "activo",
+            origen_registro: "ossum_cor",
+          };
+          if (ossumId) newRow.ossum_contact_id = ossumId;
+          if (normDni.cuit && !rec.cuil) newRow.cuil = normDni.cuit;
           for (const field of SYNC_FIELDS) {
             if (field === "nombre_completo") continue;
             const incoming = cleanStr(rec[field]);
             if (incoming) newRow[field] = incoming;
           }
 
-          const { error: insErr } = await supabase
+          const { data: insertedRow, error: insErr } = await supabase
             .from("instrumentadores")
-            .insert(newRow);
+            .insert(newRow)
+            .select("id, dni, nombre_completo, email, telefono, lugar_trabajo, cuil, banco, cbu, alias_bancario, activo, estado_identidad, merged_into_dni, ossum_contact_id")
+            .single();
           if (insErr) return jsonResponse({ success: false, error: insErr.message }, 500);
-          existingMap.set(dni, newRow);
+          if (insertedRow) indexRow(insertedRow);
           created++;
         }
       }
 
-      return await saveIdempotent(200, { success: true, created, updated, skipped });
+      return await saveIdempotent(200, {
+        success: true,
+        created,
+        updated,
+        skipped,
+        skipped_inactive: skippedInactive,
+        conflicts,
+      });
     }
 
     return jsonResponse({ success: false, error: `Route not found: ${req.method} ${routePath}` }, 404);

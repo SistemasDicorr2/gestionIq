@@ -1,27 +1,32 @@
-# Task: Pestaña de Trazabilidad Logística (Cajas Devueltas sin Ficha) y Reporte Automatizado por Email
+# Task: Hardening de Identidad y Normalización Documental de Instrumentadores (DEV)
 
 ## Contexto
-Implementar en el Resumen Operativo una nueva pestaña para cirugías en estado Pendiente que cuentan con entrega/retiro de cajas y control de devolución completado, pero no tienen ficha digital finalizada ni técnico identificado. Integrar la visualización de evidencias de remitos y automatizar la inclusión de estas anomalías en el correo semanal.
+Coordinar Gestión IQ con OSSUM COR para evitar duplicación de instrumentadores, soportar estados (`activo`, `consolidado`, `inactivo`, `pendiente_revision`), centralizar la normalización DNI ↔ CUIL, separar lectura/confirmación en `IdentificationWizard.vue` y preparar `GET /instrumentadores`, `POST /instrumentadores/sync`, `GET /instrumentadores/audit-dry-run` y webhook `surgery.sheet_completed`.
+
+**Restricción absoluta:** Solo desarrollo local y pruebas con datos sintéticos en PGlite. No ejecutar migraciones en producción, no modificar registros reales, no desplegar Edge Functions.
 
 ## Plan
-- [x] 1. Enriquecer la consulta de `fetchReportes` en `ResumenOperativoView.vue` para cruzar con `logistica_controles_con_evidencias` y `logistica_informe_movimientos`.
-- [x] 2. Añadir la 3ra pestaña segmentada "📦 Cajas Devueltas sin Ficha / Técnico" con contador dinámico y alerta en `ResumenOperativoView.vue`.
-- [x] 3. Diseñar la tabla y acciones operativas de la 3ra pestaña (Visor lightbox de fotos de remitos, asignación de técnico, marcado "Solo Entrega / Sin Técnico", exportación PDF).
-- [x] 4. Actualizar la Edge Function `send-resumen-operativo-semanal` para consultar y renderizar la sección destacada de cirugías con devolución de cajas sin ficha.
-- [x] 5. Actualizar el modal `ConfigurarDestinatariosModal.vue` para reflejar la previsualización del nuevo bloque de reporte y pruebas.
-- [x] 6. Ejecutar verificación de build (`npm run build` exitoso sin errores).
+- [x] Leer contexto obligatorio (`AGENTS.md`, `gestion-iq-safe-coding.md`, `docs/11`, `docs/07`, `docs/10`, `docs/13`) y código afectado.
+- [x] Crear helper centralizado `src/utils/documentNormalization.js` (DNI 7/8 dígitos, ceros iniciales, CUIT/CUIL 20/23/24/27 + dígito verificador).
+- [x] Crear migración SQL no destructiva `supabase/migrations/20261223_instrumentadores_identity_hardening.sql` (estados, auditoría, prevención de ciclos, `normalize_ar_document`, `consultar_instrumentador_por_dni`, `registrar_instrumentador_confirmado`, compatibilidad `identificar_instrumentador_por_dni`, `notify_ossum_sheet_completed`).
+- [x] Actualizar `supabase/functions/integrations-v1/index.ts` (`GET /instrumentadores`, `GET /instrumentadores/sync-status`, `POST /instrumentadores/sync`, `GET /instrumentadores/audit-dry-run`).
+- [x] Actualizar `src/components/IdentificationWizard.vue` (consulta read-only, pantalla de confirmación antes de registrar DNI nuevo, manejo de `consolidated`/`inactive`/`pending_review`).
+- [x] Escribir y ejecutar suite de pruebas sintéticas con PGlite + `node:test` (`tests/instrumentadores-identity.test.mjs`).
+- [x] Documentar contrato de integración y guía de validación en `docs/14_INSTRUMENTADORES_IDENTITY_CONTRACT.md` y verificar `npm run build`.
 
 ## Archivos involucrados
-- `src/views/admin/ResumenOperativoView.vue`
-- `src/components/admin/ConfigurarDestinatariosModal.vue`
-- `supabase/functions/send-resumen-operativo-semanal/index.ts`
-- `tasks/todo.md`
+- `src/utils/documentNormalization.js`
+- `supabase/migrations/20261223_instrumentadores_identity_hardening.sql`
+- `supabase/functions/integrations-v1/index.ts`
+- `src/components/IdentificationWizard.vue`
+- `tests/instrumentadores-identity.test.mjs`
+- `docs/14_INSTRUMENTADORES_IDENTITY_CONTRACT.md`
+
+## Riesgos
+- No desplegar ni ejecutar en PROD sin aprobación previa.
+- Mantener compatibilidad backward de `identificar_instrumentador_por_dni`, `GET /instrumentadores` y `surgery.sheet_completed`.
 
 ## Verificación
-- [x] Build limpio (`npm run build` exitoso en 35s)
-- [x] Cruce de datos seguro entre `reportes` y `logistica_controles_con_evidencias`
-- [x] No se modificaron RPCs críticas ni contratos backend existentes
-- [x] Respetadas reglas de AGENTS.md
-
-## Resultado
-Implementación completada con éxito. La nueva pestaña permite identificar y regularizar inmediatamente cirugías con ciclo logístico cerrado pero sin ficha, y el sistema de email automático incluye esta auditoría ejecutiva semanalmente.
+- [ ] Suite de pruebas PGlite + `node:test` (12+ escenarios)
+- [ ] `npm run build`
+- [ ] No se tocó Supabase PROD ni datos reales

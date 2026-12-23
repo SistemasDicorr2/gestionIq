@@ -22,6 +22,7 @@
         <label for="dni" class="block text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">DNI</label>
         <div class="relative">
           <input 
+            ref="dniInputRef"
             type="text" 
             id="dni" 
             v-model="dni" 
@@ -32,8 +33,8 @@
             :class="{ 'border-rose-500 ring-2 ring-rose-500/20': dniError, 'border-emerald-500 ring-2 ring-emerald-500/20': instrumentadorFound }"
           >
           
-          <div v-if="isCheckingDni || dniError || instrumentadorFound !== null" class="absolute inset-y-0 right-0 pr-3.5 flex items-center gap-2">
-            <button v-if="instrumentadorFound !== null" @click="resetIdentification" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors" title="Cambiar DNI">
+          <div v-if="isCheckingDni || dniError || identityStatus !== null" class="absolute inset-y-0 right-0 pr-3.5 flex items-center gap-2">
+            <button v-if="identityStatus !== null" @click="resetIdentification" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors" title="Cambiar DNI">
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
             <svg v-if="isCheckingDni" class="animate-spin h-5 w-5 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
@@ -47,9 +48,9 @@
       </div>
 
       <button 
-        v-if="instrumentadorFound === null" 
+        v-if="identityStatus === null" 
         @click="checkDni" 
-        :disabled="isCheckingDni || dni.length < 7" 
+        :disabled="isCheckingDni || dniDigitsCount < 7" 
         class="w-full bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-black py-3.5 px-6 rounded-2xl text-base transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2 shadow-sm"
       >
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
@@ -57,9 +58,51 @@
       </button>
 
       <Transition name="fade">
-        <div v-if="instrumentadorFound !== null" class="space-y-5 pt-5 border-t border-slate-200 dark:border-slate-800">
-          <!-- Caso: Instrumentador Nuevo -->
-          <div v-if="!instrumentadorFound" class="space-y-4">
+        <div v-if="identityStatus !== null" class="space-y-5 pt-5 border-t border-slate-200 dark:border-slate-800">
+          <!-- Caso: Legajo inactivo o pendiente de revisión administrativa (sin exponer datos ajenos) -->
+          <div v-if="identityStatus === 'inactive' || identityStatus === 'pending_review'" class="space-y-4">
+            <div class="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl space-y-2">
+              <p class="text-sm font-black text-amber-900 dark:text-amber-200 flex items-center gap-2">
+                <span>⚠️</span>
+                <span>{{ identityStatus === 'inactive' ? 'Legajo inactivo' : 'Identidad pendiente de revisión' }}</span>
+              </p>
+              <p class="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                {{ statusMessage || 'Para continuar con esta ficha necesitamos validar tu legajo con administración.' }}
+              </p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button @click="correctDni" class="w-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-extrabold py-3 px-5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer">
+                Corregir DNI
+              </button>
+              <button @click="requestUpdate" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-3 px-5 rounded-2xl shadow-sm transition-all cursor-pointer">
+                Solicitar revisión administrativa
+              </button>
+            </div>
+          </div>
+
+          <!-- Caso: DNI no encontrado — Paso previo de confirmación obligatoria -->
+          <div v-else-if="identityStatus === 'not_found' && !registrationConfirmed" class="space-y-4">
+            <div class="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl space-y-3">
+              <p class="text-xs sm:text-sm font-extrabold text-amber-900 dark:text-amber-200 leading-relaxed">
+                ¡Atención! No encontramos un instrumentador registrado con este DNI. Verificá que el número ingresado sea correcto antes de continuar.
+              </p>
+              <div class="bg-white/80 dark:bg-slate-900/80 border border-amber-200/80 dark:border-amber-800/50 rounded-xl py-2.5 px-4 text-center">
+                <span class="block text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">DNI ingresado</span>
+                <span class="text-lg sm:text-xl font-mono font-black text-slate-900 dark:text-white tracking-wide">{{ formattedDniDisplay }}</span>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button @click="correctDni" class="w-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-extrabold py-3 px-5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer">
+                Corregir DNI
+              </button>
+              <button @click="confirmNewRegistration" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 px-5 rounded-2xl shadow-sm transition-all cursor-pointer">
+                Confirmar y continuar con el registro
+              </button>
+            </div>
+          </div>
+
+          <!-- Caso: Instrumentador Nuevo (solo tras confirmar el DNI) -->
+          <div v-else-if="identityStatus === 'not_found' && registrationConfirmed" class="space-y-4">
             <div>
               <label for="nombre" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Nombre y Apellido <span class="text-rose-500">*</span></label>
               <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Es tu primera vez en Gestión IQ. Registrá tus datos para continuar.</p>
@@ -133,19 +176,27 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import { supabase } from '../services/supabase.js';
+import { normalizeDocument, formatDniDisplay } from '../utils/documentNormalization.js';
 
 const emit = defineEmits(['identification-complete', 'request-update']);
 
+const dniInputRef = ref(null);
 const dni = ref('');
 const nombreCompleto = ref('');
 const email = ref('');
 const instrumentador = ref(null);
 const instrumentadorFound = ref(null);
+const identityStatus = ref(null); // 'found' | 'consolidated' | 'not_found' | 'inactive' | 'pending_review' | null
+const statusMessage = ref('');
+const registrationConfirmed = ref(false);
 const isCheckingDni = ref(false);
 const isSaving = ref(false);
 const dniError = ref('');
+
+const dniDigitsCount = computed(() => dni.value.replace(/\D/g, '').length);
+const formattedDniDisplay = computed(() => formatDniDisplay(dni.value));
 
 const isEmailValid = computed(() => {
   const e = (email.value || '').trim().toLowerCase();
@@ -171,27 +222,39 @@ const resetIdentification = () => {
   email.value = '';
   instrumentador.value = null;
   instrumentadorFound.value = null;
+  identityStatus.value = null;
+  statusMessage.value = '';
+  registrationConfirmed.value = false;
   dniError.value = '';
   localStorage.removeItem(DNI_STORAGE_KEY);
 };
 
+const correctDni = async () => {
+  instrumentador.value = null;
+  instrumentadorFound.value = null;
+  identityStatus.value = null;
+  statusMessage.value = '';
+  registrationConfirmed.value = false;
+  dniError.value = '';
+  await nextTick();
+  dniInputRef.value?.focus();
+};
+
+const confirmNewRegistration = () => {
+  registrationConfirmed.value = true;
+};
+
 watch(dni, (newValue, oldValue) => {
   const digits = newValue.replace(/\D/g, '');
-  if (digits.length > 8) {
+  if (digits.length > 11) {
     dni.value = oldValue;
     return;
   }
-  let formatted = '';
-  if (digits.length > 2) {
-    formatted += digits.substring(0, 2) + '.';
-    if (digits.length > 5) {
-      formatted += digits.substring(2, 5) + '.' + digits.substring(5, 8);
-    } else {
-      formatted += digits.substring(2);
-    }
-  } else {
-    formatted = digits;
+  if (digits.length > 8) {
+    if (newValue !== digits) dni.value = digits;
+    return;
   }
+  const formatted = formatDniDisplay(digits);
   if (newValue !== formatted) {
     dni.value = formatted;
   }
@@ -200,25 +263,37 @@ watch(dni, (newValue, oldValue) => {
 const checkDni = async () => {
   dniError.value = '';
   instrumentadorFound.value = null;
-  const cleanDni = dni.value.replace(/\D/g, '');
-  if (cleanDni.length < 7) {
-    dniError.value = 'Por favor, ingrese un DNI válido.';
+  identityStatus.value = null;
+  statusMessage.value = '';
+  registrationConfirmed.value = false;
+
+  const norm = normalizeDocument(dni.value);
+  if (!norm.valid) {
+    dniError.value = 'Por favor, ingrese un DNI o CUIL personal válido.';
     return;
   }
   isCheckingDni.value = true;
   try {
-    const { data: rpcRes, error } = await supabase.rpc('identificar_instrumentador_por_dni', {
-      p_dni: cleanDni
+    const { data: rpcRes, error } = await supabase.rpc('consultar_instrumentador_por_dni', {
+      p_dni: norm.rawDigits
     });
     if (error) throw error;
     if (!rpcRes?.success) throw new Error(rpcRes?.error || 'DNI inválido.');
 
-    if (rpcRes.found && rpcRes.instrumentador) {
+    identityStatus.value = rpcRes.status || (rpcRes.found ? 'found' : 'not_found');
+    statusMessage.value = rpcRes.message || '';
+
+    if ((rpcRes.status === 'found' || rpcRes.status === 'consolidated') && rpcRes.instrumentador) {
       instrumentador.value = rpcRes.instrumentador;
       instrumentadorFound.value = true;
+      if (norm.dniStorage) {
+        dni.value = formatDniDisplay(norm.dniStorage);
+      }
       saveDniToStorage(dni.value);
-    } else {
+    } else if (rpcRes.status === 'not_found') {
       instrumentadorFound.value = false;
+    } else {
+      instrumentadorFound.value = null;
     }
   } catch (err) {
     dniError.value = err.message || 'Error al verificar DNI. Intente de nuevo.';
@@ -228,14 +303,17 @@ const checkDni = async () => {
 };
 
 const registerAndProceed = async () => {
+  if (!registrationConfirmed.value) return;
   isSaving.value = true;
+  dniError.value = '';
   try {
-    const cleanDni = dni.value.replace(/\D/g, '');
+    const norm = normalizeDocument(dni.value);
     const cleanEmail = email.value.trim().toLowerCase();
-    const { data: rpcRes, error } = await supabase.rpc('identificar_instrumentador_por_dni', {
-      p_dni: cleanDni,
+    const { data: rpcRes, error } = await supabase.rpc('registrar_instrumentador_confirmado', {
+      p_dni: norm.rawDigits,
       p_nombre_completo: nombreCompleto.value.trim(),
-      p_email: cleanEmail
+      p_email: cleanEmail,
+      p_confirmed: true
     });
     if (error) throw error;
     if (!rpcRes?.success || !rpcRes?.instrumentador) {
