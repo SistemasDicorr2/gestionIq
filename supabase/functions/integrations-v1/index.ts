@@ -904,93 +904,75 @@ serve(async (req: Request) => {
     }
 
     // =========================================================================
-    // Helper de aislamiento por empresa para endpoints de instrumentadores
-    // Política explícita:
-    //   - Si api_integration_keys.ossum_company_id está definido, la credencial
-    //     queda fijada a esa empresa (403 si solicita otra distinta).
-    //   - Los registros legacy con ossum_company_id IS NULL solo se incluyen si
-    //     include_unassigned !== 'false'. Nunca se exponen registros de otra empresa.
+    // Helper de aislamiento estricto por empresa para endpoints de instrumentadores
+    // Política:
+    //   - Toda API Key debe tener api_integration_keys.ossum_company_id configurado.
+    //   - Si falta ossum_company_id en la API Key, el acceso queda bloqueado (403).
+    //   - El cliente nunca puede determinar o sobreescribir el alcance empresarial.
+    //   - Instrumentadores sin empresa (ossum_company_id IS NULL) quedan excluidos.
     // =========================================================================
     const resolveCompanyScope = (requestedCompanyId: string | null | undefined) => {
       const keyCompany = keyRecord.ossum_company_id ? String(keyRecord.ossum_company_id).trim() : "";
+      if (!keyCompany) {
+        return { error: "API Key sin empresa autorizada configurada", companyId: null };
+      }
       const reqCompany = requestedCompanyId ? String(requestedCompanyId).trim() : "";
-      if (keyCompany && reqCompany && keyCompany !== reqCompany) {
+      if (reqCompany && reqCompany !== keyCompany) {
         return { error: "API Key no autorizada para la empresa solicitada", companyId: null };
       }
-      return { error: null, companyId: keyCompany || reqCompany || null };
-    };
-
-    const applyCompanyFilter = <T extends { or: (f: string) => T }>(
-      query: T,
-      companyId: string | null,
-      includeUnassigned: boolean
-    ): T => {
-      if (!companyId) return query;
-      if (includeUnassigned) {
-        return query.or(`ossum_company_id.eq.${companyId},ossum_company_id.is.null`);
-      }
-      return query.or(`ossum_company_id.eq.${companyId}`);
+      return { error: null, companyId: keyCompany };
     };
 
     // =========================================================================
-    // GET /instrumentadores — Listado vigente de activos (excluye inactivos/consolidados/pendientes)
+    // GET /instrumentadores — Listado vigente de activos de la empresa autorizada
     // =========================================================================
     if (req.method === "GET" && routePath === "/instrumentadores") {
       const scope = resolveCompanyScope(urlObj.searchParams.get("company_id"));
-      if (scope.error) return jsonResponse({ success: false, error: scope.error }, 403);
+      if (scope.error || !scope.companyId) return jsonResponse({ success: false, error: scope.error }, 403);
 
-      const includeUnassigned = urlObj.searchParams.get("include_unassigned") !== "false";
-      let query = supabase
+      const { data, error } = await supabase
         .from("instrumentadores")
         .select("id, dni, nombre_completo, email, telefono, lugar_trabajo, cuil, banco, cbu, alias_bancario, ossum_contact_id, ossum_company_id, created_at, updated_at")
         .eq("activo", true)
         .eq("estado_identidad", "activo")
+        .eq("ossum_company_id", scope.companyId)
         .order("nombre_completo", { ascending: true });
 
-      query = applyCompanyFilter(query, scope.companyId, includeUnassigned);
-
-      const { data, error } = await query;
       if (error) return jsonResponse({ success: false, error: error.message }, 500);
-      return jsonResponse({ success: true, data: data || [] });
+      return jsonResponse({ success: true, company_scope: scope.companyId, data: data || [] });
     }
 
     // =========================================================================
-    // GET /instrumentadores/sync-status — Desactivaciones y consolidaciones verificadas
+    // GET /instrumentadores/sync-status — Desactivaciones y consolidaciones de la empresa
     // =========================================================================
     if (req.method === "GET" && routePath === "/instrumentadores/sync-status") {
       const scope = resolveCompanyScope(urlObj.searchParams.get("company_id"));
-      if (scope.error) return jsonResponse({ success: false, error: scope.error }, 403);
+      if (scope.error || !scope.companyId) return jsonResponse({ success: false, error: scope.error }, 403);
 
-      const includeUnassigned = urlObj.searchParams.get("include_unassigned") !== "false";
-      let query = supabase
+      const { data, error } = await supabase
         .from("instrumentadores")
         .select("id, dni, nombre_completo, activo, estado_identidad, merged_into_dni, merged_into_id, desactivado_at, motivo_desactivacion, ossum_contact_id, ossum_company_id, updated_at")
         .neq("estado_identidad", "activo")
+        .eq("ossum_company_id", scope.companyId)
         .order("updated_at", { ascending: false });
 
-      query = applyCompanyFilter(query, scope.companyId, includeUnassigned);
-
-      const { data, error } = await query;
       if (error) return jsonResponse({ success: false, error: error.message }, 500);
-      return jsonResponse({ success: true, data: data || [] });
+      return jsonResponse({ success: true, company_scope: scope.companyId, data: data || [] });
     }
 
     // =========================================================================
-    // GET /instrumentadores/audit-dry-run — Auditoría read-only de identidades
+    // GET /instrumentadores/audit-dry-run — Auditoría read-only de la empresa
     // =========================================================================
     if (req.method === "GET" && routePath === "/instrumentadores/audit-dry-run") {
       const scope = resolveCompanyScope(urlObj.searchParams.get("company_id"));
-      if (scope.error) return jsonResponse({ success: false, error: scope.error }, 403);
+      if (scope.error || !scope.companyId) return jsonResponse({ success: false, error: scope.error }, 403);
 
-      const includeUnassigned = urlObj.searchParams.get("include_unassigned") !== "false";
-      let query = supabase
+      const { data: rows, error } = await supabase
         .from("instrumentadores")
         .select("id, dni, nombre_completo, email, cuil, cbu, activo, estado_identidad, merged_into_dni, ossum_contact_id, ossum_company_id, created_at")
+        .eq("ossum_company_id", scope.companyId)
         .order("created_at", { ascending: true });
 
-      query = applyCompanyFilter(query, scope.companyId, includeUnassigned);
-
-      const { data: rows, error } = await query;
       if (error) return jsonResponse({ success: false, error: error.message }, 500);
 
       const all = rows || [];

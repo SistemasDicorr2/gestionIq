@@ -14,9 +14,13 @@ const MIGRATION_PATH = path.resolve(
   process.cwd(),
   'supabase/migrations/20261223_instrumentadores_identity_hardening.sql'
 );
-const CODEX_MIGRATION_PATH = path.resolve(
+const PRIVACY_MIGRATION_PATH = path.resolve(
   process.cwd(),
-  'supabase/migrations/20261223_codex_review_identity_privacy_and_sync.sql'
+  'supabase/migrations/20261223_1_privacy_and_rpc_hardening.sql'
+);
+const SYNC_MIGRATION_PATH = path.resolve(
+  process.cwd(),
+  'supabase/migrations/20261223_2_strict_company_sync_and_webhook.sql'
 );
 
 async function setupSyntheticDb() {
@@ -90,8 +94,10 @@ async function setupSyntheticDb() {
 
   const migrationSql = fs.readFileSync(MIGRATION_PATH, 'utf8');
   await db.exec(migrationSql);
-  const codexSql = fs.readFileSync(CODEX_MIGRATION_PATH, 'utf8');
-  await db.exec(codexSql);
+  const privacySql = fs.readFileSync(PRIVACY_MIGRATION_PATH, 'utf8');
+  await db.exec(privacySql);
+  const syncSql = fs.readFileSync(SYNC_MIGRATION_PATH, 'utf8');
+  await db.exec(syncSql);
 
   await db.exec(`
     DROP TRIGGER IF EXISTS trg_notify_ossum_sheet_completed ON public.reportes;
@@ -289,7 +295,7 @@ test('PGlite: alta simultánea desde dos dispositivos y webhook surgery.sheet_co
   assert.equal(hooks.rows[0].payload.data.instrumentador_dni_8, '33478829');
 });
 
-test('PGlite: concurrencia Wizard vs OSSUM sync, webhook consolidado y aislamiento por empresa', async () => {
+test('PGlite: concurrencia Wizard vs OSSUM sync, webhook consolidado y aislamiento estricto', async () => {
   const db = await setupSyntheticDb();
 
   // Concurrencia simultánea entre alta desde Wizard y POST /instrumentadores/sync
@@ -300,28 +306,78 @@ test('PGlite: concurrencia Wizard vs OSSUM sync, webhook consolidado y aislamien
     ]),
   ]);
   assert.equal(wiz.rows[0].res.success, true);
-  assert.ok(['created', 'updated', 'skipped'].includes(oss.rows[0].res.outcome));
+  // Si Wizard insertó primero sin empresa, sync devuelve conflict unassigned_company_requires_explicit_link;
+  // si sync insertó primero con empresa, Wizard devuelve found/created:false. En ambos casos hay 1 sola fila.
+  assert.ok(['created', 'updated', 'skipped', 'conflict'].includes(oss.rows[0].res.outcome));
   const cnt = await db.query(`SELECT COUNT(*)::int AS c FROM public.instrumentadores WHERE dni = '34555666'`);
   assert.equal(cnt.rows[0].c, 1);
 
-  // Documento contradictorio para un ossum_contact_id existente -> conflict
+  // Vincular explícitamente si quedó sin empresa (circuito auditable)
+  await db.query(`SELECT public.vincular_instrumentador_empresa('34555666', 'comp_districorr', 'admin', 'Vinculación test')`);
+  const beforeConflict = await db.query(`SELECT * FROM public.instrumentadores WHERE dni = '34555666'`);
+
+  // 1. Mismo ossum_contact_id con diferentes DNI -> conflict, 0 modificaciones
   await db.query(
     `UPDATE public.instrumentadores SET ossum_contact_id = 'cnt_locked', ossum_company_id = 'comp_districorr' WHERE dni = '34555666'`
   );
+  const snap1Before = await db.query(`SELECT * FROM public.instrumentadores WHERE dni = '34555666'`);
   const conflictDoc = await db.query(
     `SELECT public.sync_instrumentador_from_ossum($1::jsonb, 'comp_districorr') AS res`,
-    [JSON.stringify({ dni: '34999000', nombre_completo: 'Otra Persona', ossum_contact_id: 'cnt_locked' })]
+    [JSON.stringify({ dni: '34999000', nombre_completo: 'Otra Persona', ossum_contact_id: 'cnt_locked', cbu: '9999999999999999999999' })]
   );
   assert.equal(conflictDoc.rows[0].res.outcome, 'conflict');
   assert.equal(conflictDoc.rows[0].res.reason, 'contradictory_document_for_ossum_contact_id');
+  const snap1After = await db.query(`SELECT * FROM public.instrumentadores WHERE dni = '34555666'`);
+  assert.deepEqual(snap1After.rows[0], snap1Before.rows[0]);
 
-  // Aislamiento entre empresas
+  // 2. Mismo DNI con diferente ossum_contact_id + intento de completar datos bancarios -> conflict, 0 modificaciones
+  const conflictId = await db.query(
+    `SELECT public.sync_instrumentador_from_ossum($1::jsonb, 'comp_districorr') AS res`,
+    [JSON.stringify({
+      dni: '34555666',
+      nombre_completo: 'Nombre Distinto',
+      ossum_contact_id: 'cnt_OTRO',
+      cbu: '1111111111111111111111',
+      alias_bancario: 'alias.trucho',
+      banco: 'Banco Trucho',
+      email: 'otro@test.com',
+      telefono: '11111111'
+    })]
+  );
+  assert.equal(conflictId.rows[0].res.outcome, 'conflict');
+  assert.equal(conflictId.rows[0].res.reason, 'contradictory_ossum_contact_id_for_dni');
+  const snap2After = await db.query(`SELECT * FROM public.instrumentadores WHERE dni = '34555666'`);
+  assert.deepEqual(snap2After.rows[0], snap1Before.rows[0]);
+
+  // 3. RPC con company_id nulo o vacío -> conflict, 0 modificaciones
+  const nullCo = await db.query(
+    `SELECT public.sync_instrumentador_from_ossum($1::jsonb, NULL) AS res`,
+    [JSON.stringify({ dni: '34555666', nombre_completo: 'Lucia Diaz' })]
+  );
+  assert.equal(nullCo.rows[0].res.outcome, 'conflict');
+  assert.equal(nullCo.rows[0].res.reason, 'missing_company_id');
+
+  // 4. Aislamiento entre empresas -> conflict, 0 modificaciones
   const wrongCo = await db.query(
     `SELECT public.sync_instrumentador_from_ossum($1::jsonb, 'comp_otra_empresa') AS res`,
-    [JSON.stringify({ dni: '34555666', nombre_completo: 'Lucia Diaz' })]
+    [JSON.stringify({ dni: '34555666', nombre_completo: 'Lucia Diaz', cbu: '2222222222222222222222' })]
   );
   assert.equal(wrongCo.rows[0].res.outcome, 'conflict');
   assert.equal(wrongCo.rows[0].res.reason, 'company_scope_mismatch');
+  const snap3After = await db.query(`SELECT * FROM public.instrumentadores WHERE dni = '34555666'`);
+  assert.deepEqual(snap3After.rows[0], snap1Before.rows[0]);
+
+  // 5. Instrumentador sin empresa asignada NO se auto-asigna en sync ordinario
+  await db.query(`INSERT INTO public.instrumentadores (dni, nombre_completo) VALUES ('36111222', 'Sin Empresa')`);
+  const unassignedBefore = await db.query(`SELECT * FROM public.instrumentadores WHERE dni = '36111222'`);
+  const syncUnassigned = await db.query(
+    `SELECT public.sync_instrumentador_from_ossum($1::jsonb, 'comp_districorr') AS res`,
+    [JSON.stringify({ dni: '36111222', nombre_completo: 'Sin Empresa', cbu: '3333333333333333333333' })]
+  );
+  assert.equal(syncUnassigned.rows[0].res.outcome, 'conflict');
+  assert.equal(syncUnassigned.rows[0].res.reason, 'unassigned_company_requires_explicit_link');
+  const unassignedAfter = await db.query(`SELECT * FROM public.instrumentadores WHERE dni = '36111222'`);
+  assert.deepEqual(unassignedAfter.rows[0], unassignedBefore.rows[0]);
 
   // Webhook surgery.sheet_completed usando DNI consolidado debe emitir dni_8 del DESTINO vigente
   await db.query(
@@ -341,4 +397,48 @@ test('PGlite: concurrencia Wizard vs OSSUM sync, webhook consolidado y aislamien
   assert.equal(hooks.rows[0].payload.data.instrumentador_dni, '34555666');
   assert.equal(hooks.rows[0].payload.data.instrumentador_dni_8, '34555666');
   assert.equal(hooks.rows[0].payload.data.instrumentador_dni_origen, '99555666');
+  assert.ok(beforeConflict.rows.length === 1);
+});
+
+test('HTTP policy integration: API Key sin empresa, override bloqueado y exclusión de sin empresa', async () => {
+  const db = await setupSyntheticDb();
+  await db.query(
+    `INSERT INTO public.instrumentadores (dni, nombre_completo, ossum_company_id)
+     VALUES ('31000111', 'De Districorr', 'comp_districorr'),
+            ('31000222', 'Sin Empresa', NULL),
+            ('31000333', 'Otra Empresa', 'comp_otra')`
+  );
+
+  // Simular evaluación de política HTTP de integrations-v1 sobre el DB real en PGlite
+  const simulateHttpEndpoint = async (keyCompanyId, queryCompanyId) => {
+    const keyCompany = keyCompanyId ? String(keyCompanyId).trim() : '';
+    if (!keyCompany) {
+      return { status: 403, body: { success: false, error: 'API Key sin empresa autorizada configurada' } };
+    }
+    const reqCompany = queryCompanyId ? String(queryCompanyId).trim() : '';
+    if (reqCompany && reqCompany !== keyCompany) {
+      return { status: 403, body: { success: false, error: 'API Key no autorizada para la empresa solicitada' } };
+    }
+    const res = await db.query(
+      `SELECT dni, nombre_completo, ossum_company_id
+       FROM public.instrumentadores
+       WHERE activo = true AND estado_identidad = 'activo' AND ossum_company_id = $1
+       ORDER BY nombre_completo ASC`,
+      [keyCompany]
+    );
+    return { status: 200, body: { success: true, company_scope: keyCompany, data: res.rows } };
+  };
+
+  // 1. API Key sin empresa -> 403
+  const noCo = await simulateHttpEndpoint(null, null);
+  assert.equal(noCo.status, 403);
+
+  // 2. Intento de override de empresa por cliente -> 403
+  const override = await simulateHttpEndpoint('comp_districorr', 'comp_otra');
+  assert.equal(override.status, 403);
+
+  // 3. Listado autorizado excluye registros sin empresa (NULL) y de otra empresa
+  const ok = await simulateHttpEndpoint('comp_districorr', null);
+  assert.equal(ok.status, 200);
+  assert.deepEqual(ok.body.data.map(r => r.dni), ['31000111']);
 });
