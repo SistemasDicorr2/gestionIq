@@ -904,13 +904,11 @@ serve(async (req: Request) => {
     }
 
     // =========================================================================
-    // Helper de aislamiento estricto por empresa para endpoints de instrumentadores
-    // Política:
-    //   - Toda API Key debe tener api_integration_keys.ossum_company_id configurado.
-    //   - Si falta ossum_company_id en la API Key, el acceso queda bloqueado (403).
-    //   - El cliente nunca puede determinar o sobreescribir el alcance empresarial.
-    //   - Instrumentadores sin empresa (ossum_company_id IS NULL) quedan excluidos.
+    // Helper de aislamiento estricto por empresa y separación lectura/escritura
     // =========================================================================
+    const keyScopes = Array.isArray(keyRecord.scopes) ? keyRecord.scopes.map((s: unknown) => String(s)) : [];
+    const hasScope = (requiredScope: string) => keyScopes.includes(requiredScope);
+
     const resolveCompanyScope = (requestedCompanyId: string | null | undefined) => {
       const keyCompany = keyRecord.ossum_company_id ? String(keyRecord.ossum_company_id).trim() : "";
       if (!keyCompany) {
@@ -927,6 +925,9 @@ serve(async (req: Request) => {
     // GET /instrumentadores — Listado vigente de activos de la empresa autorizada
     // =========================================================================
     if (req.method === "GET" && routePath === "/instrumentadores") {
+      if (!hasScope("instrumentadores:read")) {
+        return jsonResponse({ success: false, error: "Scope requerido: instrumentadores:read" }, 403);
+      }
       const scope = resolveCompanyScope(urlObj.searchParams.get("company_id"));
       if (scope.error || !scope.companyId) return jsonResponse({ success: false, error: scope.error }, 403);
 
@@ -946,6 +947,9 @@ serve(async (req: Request) => {
     // GET /instrumentadores/sync-status — Desactivaciones y consolidaciones de la empresa
     // =========================================================================
     if (req.method === "GET" && routePath === "/instrumentadores/sync-status") {
+      if (!hasScope("instrumentadores:read")) {
+        return jsonResponse({ success: false, error: "Scope requerido: instrumentadores:read" }, 403);
+      }
       const scope = resolveCompanyScope(urlObj.searchParams.get("company_id"));
       if (scope.error || !scope.companyId) return jsonResponse({ success: false, error: scope.error }, 403);
 
@@ -964,6 +968,9 @@ serve(async (req: Request) => {
     // GET /instrumentadores/audit-dry-run — Auditoría read-only de la empresa
     // =========================================================================
     if (req.method === "GET" && routePath === "/instrumentadores/audit-dry-run") {
+      if (!hasScope("instrumentadores:read")) {
+        return jsonResponse({ success: false, error: "Scope requerido: instrumentadores:read" }, 403);
+      }
       const scope = resolveCompanyScope(urlObj.searchParams.get("company_id"));
       if (scope.error || !scope.companyId) return jsonResponse({ success: false, error: scope.error }, 403);
 
@@ -1101,10 +1108,13 @@ serve(async (req: Request) => {
     // POST /instrumentadores/sync — Sincronización transaccional fill_missing (lock compartido)
     // =========================================================================
     if (req.method === "POST" && routePath === "/instrumentadores/sync") {
+      if (!hasScope("instrumentadores:write")) {
+        return jsonResponse({ success: false, error: "Scope requerido: instrumentadores:write" }, 403);
+      }
       const body = await req.json().catch(() => null);
       const bodyCompanyId = body && typeof body === "object" && !Array.isArray(body) ? body.company_id : null;
       const scope = resolveCompanyScope(bodyCompanyId || urlObj.searchParams.get("company_id"));
-      if (scope.error) return jsonResponse({ success: false, error: scope.error }, 403);
+      if (scope.error || !scope.companyId) return jsonResponse({ success: false, error: scope.error }, 403);
 
       const rawItems = Array.isArray(body)
         ? body
