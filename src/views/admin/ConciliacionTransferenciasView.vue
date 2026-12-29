@@ -4248,7 +4248,12 @@ const processSingleFileWithCacheAndIa = async (item) => {
       .eq('file_hash', hash)
       .maybeSingle();
 
-    if (cached && cached.extracted_data) {
+    const hasUsefulCache =
+      cached?.extracted_data &&
+      cached.extracted_data.metodo !== 'ninguno' &&
+      (Number(cached.extracted_data.monto_transferido || 0) > 0 || Boolean(cached.extracted_data.destinatario_nombre));
+
+    if (hasUsefulCache) {
       console.log("✓ Reutilizando extracción desde caché SHA-256 para:", item.name);
       item.extractedData = cached.extracted_data;
       item.matchedInstrumentador = cached.matched_instrumentador;
@@ -4294,16 +4299,23 @@ const processSingleFileWithCacheAndIa = async (item) => {
       uploadComprobanteToR2(item).catch(err => console.warn("Subida diferida a R2:", err));
     }
 
-    try {
-      await supabase.from('conciliacion_cache_comprobantes').upsert({
-        file_hash: hash,
-        file_name: item.name,
-        extracted_data: data.extractedData,
-        matched_instrumentador: data.matchedInstrumentador,
-        match_type: data.matchType
-      }, { onConflict: 'file_hash' });
-    } catch (cacheErr) {
-      console.warn("Error guardando en caché Supabase:", cacheErr);
+    const hasUsefulExtraction =
+      data.extractedData &&
+      data.extractedData.metodo !== 'ninguno' &&
+      (Number(data.extractedData.monto_transferido || 0) > 0 || Boolean(data.extractedData.destinatario_nombre));
+
+    if (hasUsefulExtraction) {
+      try {
+        await supabase.from('conciliacion_cache_comprobantes').upsert({
+          file_hash: hash,
+          file_name: item.name,
+          extracted_data: data.extractedData,
+          matched_instrumentador: data.matchedInstrumentador,
+          match_type: data.matchType
+        }, { onConflict: 'file_hash' });
+      } catch (cacheErr) {
+        console.warn("Error guardando en caché Supabase:", cacheErr);
+      }
     }
 
     saveDraftDebounced();

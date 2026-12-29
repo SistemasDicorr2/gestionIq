@@ -121,11 +121,16 @@ serve(async (req) => {
     // 4. PASO 2: Fallback con IA Vision / OCR únicamente si el parser por código no resolvió el comprobante
     if (!extractedData && openrouterApiKey && fileBase64) {
       try {
-        const imageMediaUrl = fileBase64.startsWith('data:') 
-          ? fileBase64 
-          : `data:${mimeType || 'image/png'};base64,${fileBase64}`;
+        const isPdf =
+          (mimeType || '').toLowerCase().includes('pdf') ||
+          (fileName || '').toLowerCase().endsWith('.pdf') ||
+          fileBase64.startsWith('data:application/pdf');
 
-        const promptText = `Analiza la imagen de este comprobante de transferencia bancaria y responde ÚNICAMENTE un objeto JSON estricto:
+        const mediaUrl = fileBase64.startsWith('data:')
+          ? fileBase64
+          : `data:${isPdf ? 'application/pdf' : (mimeType || 'image/png')};base64,${fileBase64}`;
+
+        const promptText = `Analiza este comprobante de transferencia bancaria y responde ÚNICAMENTE un objeto JSON estricto:
 {
   "destinatario_nombre": "Nombre completo del destinatario o titular destino",
   "destinatario_cuit_cuil": "CUIT o CUIL destino (formato XX-XXXXXXXX-X o números)",
@@ -137,6 +142,19 @@ serve(async (req) => {
   "cuenta_origen": "Banco u ordenante origen"
 }
 Regla: "monto_transferido" debe ser un número decimal. Si no figura algún dato coloca null. NO agregues texto rodeando el JSON.`;
+
+        const attachmentPart = isPdf
+          ? {
+              type: "file",
+              file: {
+                filename: fileName || "comprobante.pdf",
+                file_data: mediaUrl,
+              },
+            }
+          : {
+              type: "image_url",
+              image_url: { url: mediaUrl },
+            };
 
         const openrouterResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
@@ -153,7 +171,7 @@ Regla: "monto_transferido" debe ser un número decimal. Si no figura algún dato
                 role: "user",
                 content: [
                   { type: "text", text: promptText },
-                  { type: "image_url", image_url: { url: imageMediaUrl } }
+                  attachmentPart
                 ]
               }
             ],
@@ -166,7 +184,10 @@ Regla: "monto_transferido" debe ser un número decimal. Si no figura algún dato
           const rawText = aiJson.choices?.[0]?.message?.content || "";
           const cleanJsonStr = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
           extractedData = JSON.parse(cleanJsonStr);
-          extractedData.metodo = 'ia_vision';
+          extractedData.metodo = isPdf ? 'ia_pdf' : 'ia_vision';
+        } else {
+          const errBody = await openrouterResponse.text().catch(() => '');
+          console.error(`[procesar-comprobante-ia] OpenRouter HTTP ${openrouterResponse.status}:`, errBody);
         }
       } catch (aiErr: any) {
         console.error("[procesar-comprobante-ia] Error procesando fallback IA Vision:", aiErr);
