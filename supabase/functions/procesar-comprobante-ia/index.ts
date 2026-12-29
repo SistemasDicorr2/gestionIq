@@ -112,6 +112,7 @@ serve(async (req) => {
     const { fileBase64, mimeType, fileName, extractedText } = await req.json();
 
     let extractedData: any = null;
+    let diagnosticError: string | null = null;
 
     // 3. PASO 1 (Optimización): Intentar parser directo por código si se envió texto extraído
     if (extractedText) {
@@ -119,6 +120,9 @@ serve(async (req) => {
     }
 
     // 4. PASO 2: Fallback con IA Vision / OCR únicamente si el parser por código no resolvió el comprobante
+    if (!extractedData && !openrouterApiKey) {
+      diagnosticError = "Falta OPENROUTER_APIKEY / OPENAI_API_KEY en Supabase Secrets.";
+    }
     if (!extractedData && openrouterApiKey && fileBase64) {
       try {
         const isPdf =
@@ -156,6 +160,26 @@ Regla: "monto_transferido" debe ser un número decimal. Si no figura algún dato
               image_url: { url: mediaUrl },
             };
 
+        const openrouterPayload: Record<string, unknown> = {
+          model: "google/gemini-2.5-flash",
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "text", text: promptText },
+                attachmentPart
+              ]
+            }
+          ],
+          temperature: 0.1
+        };
+
+        if (isPdf) {
+          openrouterPayload.plugins = [
+            { id: "file-parser", pdf: { engine: "pdf-text" } }
+          ];
+        }
+
         const openrouterResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: {
@@ -164,32 +188,23 @@ Regla: "monto_transferido" debe ser un número decimal. Si no figura algún dato
             "HTTP-Referer": "https://gestioniq.districorr.com.ar",
             "X-Title": "Gestion IQ Conciliacion Hibrida"
           },
-          body: JSON.stringify({
-            model: "google/gemini-2.5-flash",
-            messages: [
-              {
-                role: "user",
-                content: [
-                  { type: "text", text: promptText },
-                  attachmentPart
-                ]
-              }
-            ],
-            temperature: 0.1
-          })
+          body: JSON.stringify(openrouterPayload)
         });
 
         if (openrouterResponse.ok) {
           const aiJson = await openrouterResponse.json();
           const rawText = aiJson.choices?.[0]?.message?.content || "";
-          const cleanJsonStr = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          const cleanJsonStr = (jsonMatch ? jsonMatch[0] : rawText).replace(/```json/gi, '').replace(/```/g, '').trim();
           extractedData = JSON.parse(cleanJsonStr);
           extractedData.metodo = isPdf ? 'ia_pdf' : 'ia_vision';
         } else {
           const errBody = await openrouterResponse.text().catch(() => '');
-          console.error(`[procesar-comprobante-ia] OpenRouter HTTP ${openrouterResponse.status}:`, errBody);
+          diagnosticError = `OpenRouter HTTP ${openrouterResponse.status}: ${errBody.slice(0, 300)}`;
+          console.error(`[procesar-comprobante-ia] ${diagnosticError}`);
         }
       } catch (aiErr: any) {
+        diagnosticError = `IA Error: ${aiErr?.message || String(aiErr)}`;
         console.error("[procesar-comprobante-ia] Error procesando fallback IA Vision:", aiErr);
       }
     }
@@ -259,7 +274,8 @@ Regla: "monto_transferido" debe ser un número decimal. Si no figura algún dato
         fileName,
         extractedData,
         matchedInstrumentador,
-        matchType
+        matchType,
+        diagnosticError
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
