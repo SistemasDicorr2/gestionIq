@@ -160,48 +160,59 @@ Regla: "monto_transferido" debe ser un número decimal. Si no figura algún dato
               image_url: { url: mediaUrl },
             };
 
-        const openrouterPayload: Record<string, unknown> = {
-          model: "google/gemini-2.5-flash",
-          messages: [
-            {
-              role: "user",
-              content: [
-                { type: "text", text: promptText },
-                attachmentPart
-              ]
-            }
-          ],
-          temperature: 0.1
-        };
+        const candidateModels = [
+          "google/gemini-2.5-flash-lite",
+          "google/gemini-3-flash-preview",
+          "openai/gpt-4o-mini"
+        ];
 
-        if (isPdf) {
-          openrouterPayload.plugins = [
-            { id: "file-parser", pdf: { engine: "pdf-text" } }
-          ];
-        }
+        for (const modelId of candidateModels) {
+          const openrouterPayload: Record<string, unknown> = {
+            model: modelId,
+            messages: [
+              {
+                role: "user",
+                content: [
+                  { type: "text", text: promptText },
+                  attachmentPart
+                ]
+              }
+            ],
+            temperature: 0.1
+          };
 
-        const openrouterResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${openrouterApiKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://gestioniq.districorr.com.ar",
-            "X-Title": "Gestion IQ Conciliacion Hibrida"
-          },
-          body: JSON.stringify(openrouterPayload)
-        });
+          if (isPdf) {
+            openrouterPayload.plugins = [
+              { id: "file-parser", pdf: { engine: "pdf-text" } }
+            ];
+          }
 
-        if (openrouterResponse.ok) {
-          const aiJson = await openrouterResponse.json();
-          const rawText = aiJson.choices?.[0]?.message?.content || "";
-          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-          const cleanJsonStr = (jsonMatch ? jsonMatch[0] : rawText).replace(/```json/gi, '').replace(/```/g, '').trim();
-          extractedData = JSON.parse(cleanJsonStr);
-          extractedData.metodo = isPdf ? 'ia_pdf' : 'ia_vision';
-        } else {
-          const errBody = await openrouterResponse.text().catch(() => '');
-          diagnosticError = `OpenRouter HTTP ${openrouterResponse.status}: ${errBody.slice(0, 300)}`;
-          console.error(`[procesar-comprobante-ia] ${diagnosticError}`);
+          const openrouterResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${openrouterApiKey}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": "https://gestioniq.districorr.com.ar",
+              "X-Title": "Gestion IQ Conciliacion Hibrida"
+            },
+            body: JSON.stringify(openrouterPayload)
+          });
+
+          if (openrouterResponse.ok) {
+            const aiJson = await openrouterResponse.json();
+            const rawText = aiJson.choices?.[0]?.message?.content || "";
+            const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+            const cleanJsonStr = (jsonMatch ? jsonMatch[0] : rawText).replace(/```json/gi, '').replace(/```/g, '').trim();
+            extractedData = JSON.parse(cleanJsonStr);
+            extractedData.metodo = isPdf ? 'ia_pdf' : 'ia_vision';
+            extractedData.modelo = modelId;
+            diagnosticError = null;
+            break;
+          } else {
+            const errBody = await openrouterResponse.text().catch(() => '');
+            diagnosticError = `OpenRouter (${modelId}) HTTP ${openrouterResponse.status}: ${errBody.slice(0, 250)}`;
+            console.error(`[procesar-comprobante-ia] ${diagnosticError}`);
+          }
         }
       } catch (aiErr: any) {
         diagnosticError = `IA Error: ${aiErr?.message || String(aiErr)}`;
