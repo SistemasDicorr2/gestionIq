@@ -3003,7 +3003,8 @@ const confirmarLoteAutomatico = async () => {
 
       let batchOrdenId = null;
       let rpcErr = null;
-      if (!isOssumOnly && fileCirugias.length > 0) {
+      const giqCirugias = fileCirugias.filter(c => !c.isOssumOnly && !String(c.id).startsWith('ossum-'));
+      if (!isOssumOnly && giqCirugias.length > 0) {
         const ordenDePago = {
           monto_total_general: montoFinalGeneral,
           comprobante_object_key: objectKey,
@@ -3012,7 +3013,7 @@ const confirmarLoteAutomatico = async () => {
             {
               instrumentador_dni: fileItem.matchedInstrumentador.dni,
               monto_total_instrumentador: montoFinalGeneral,
-              cirugias: fileCirugias.map(c => ({
+              cirugias: giqCirugias.map(c => ({
                 id: c.id,
                 monto: Number(c.parte1) || 0
               }))
@@ -3240,9 +3241,21 @@ const selectInstrumentadorFromModal = async (inst) => {
   const fileItem = targetInstFile.value;
   if (!fileItem) return;
 
+  const cleanInstDni = String(inst.dni || '').replace(/\D/g, '');
+  const normInstName = String(inst.nombre || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const erpMatch = Array.isArray(libroMayorSummary.value)
+    ? libroMayorSummary.value.find(lm => {
+        const cuitDigits = String(lm.cuitCuil || '').replace(/\D/g, '');
+        const lmName = String(lm.instrumentadorNombre || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+        return (cleanInstDni && cuitDigits.includes(cleanInstDni)) ||
+          (normInstName && lmName && (lmName === normInstName || (normInstName.length > 3 && (lmName.includes(normInstName) || normInstName.includes(lmName)))));
+      })
+    : null;
+
   fileItem.matchedInstrumentador = {
     dni: inst.dni,
-    nombre: inst.nombre
+    nombre: inst.nombre,
+    ...(erpMatch?.ossumLiquidaciones ? { ossumLiquidaciones: erpMatch.ossumLiquidaciones } : {}),
   };
 
   // Re-evaluar duplicados por seguridad
@@ -3614,7 +3627,7 @@ const uploadComprobanteToR2 = async (fileItem) => {
   return presignedData.objectKey;
 };
 
-// AUTO-VINCULACIÓN INTELIGENTE DE CIRUGÍAS PENDIENTES CON SUBSET SUM
+// AUTO-VINCULACIÓN INTELIGENTE DE CIRUGÍAS PENDIENTES (OSSUM LOTE + SUBSET SUM)
 const autoMatchSurgeriesForFile = (fileItem) => {
   if (!fileItem || !fileItem.matchedInstrumentador || !fileItem.id) return;
   if (!reconciliationsMap.value[fileItem.id]) {
@@ -3623,6 +3636,56 @@ const autoMatchSurgeriesForFile = (fileItem) => {
 
   // Si ya tiene cirugías vinculadas, conservar selección actual
   if (reconciliationsMap.value[fileItem.id].cirugias.length > 0) return;
+
+  // 0. Si el profesional viene vinculado con liquidaciones de OSSUM COR, precargar sus cirugías/pacientes
+  const ossumLiqs = fileItem.matchedInstrumentador.ossumLiquidaciones;
+  if (Array.isArray(ossumLiqs) && ossumLiqs.length > 0) {
+    const ossumFees = ossumLiqs.flatMap(l =>
+      (Array.isArray(l.fees) ? l.fees : []).map(f => ({ ...f, _liqNumero: l.numero }))
+    );
+
+    if (ossumFees.length > 0) {
+      const seenKeys = new Set();
+      let totalImputado = 0;
+
+      for (const fee of ossumFees) {
+        const giqMatch = allPendingSurgeries.value.find(s =>
+          (fee.giqReporteId && Number(s.id) === Number(fee.giqReporteId)) ||
+          (fee.giqIdCirugia && String(s.id_cirugia || '').toUpperCase() === String(fee.giqIdCirugia).toUpperCase())
+        );
+
+        const itemId = giqMatch ? giqMatch.id : `ossum-${fee.surgeryId || fee.surgeryVisibleNumber || fee._liqNumero}`;
+        if (seenKeys.has(itemId)) continue;
+        seenKeys.add(itemId);
+
+        const feeMonto = Number(fee.totalAmount ?? fee.amount ?? 0);
+        const cxMonto = giqMatch ? (Number(giqMatch.monto_a_pagar || giqMatch.monto) || feeMonto) : feeMonto;
+        totalImputado += feeMonto > 0 ? feeMonto : cxMonto;
+
+        reconciliationsMap.value[fileItem.id].cirugias.push({
+          id: itemId,
+          paciente: giqMatch?.paciente || fee.patientName || 'Paciente OSSUM',
+          medico: giqMatch?.medico || fee._liqNumero || 'OSSUM COR',
+          lugar_cirugia: giqMatch?.lugar_cirugia || fee.institutionName || 'N/A',
+          fecha_cirugia: giqMatch?.fecha_cirugia || (fee.surgeryDate ? String(fee.surgeryDate).slice(0, 10) : ''),
+          totalCx: cxMonto,
+          esDividido: false,
+          parte1: feeMonto > 0 ? feeMonto : cxMonto,
+          parte2: 0,
+          isOssumOnly: !giqMatch
+        });
+      }
+
+      if (reconciliationsMap.value[fileItem.id].cirugias.length > 0) {
+        fileItem.isAiCombined = reconciliationsMap.value[fileItem.id].cirugias.length > 1;
+        fileItem.aiCombinedCount = reconciliationsMap.value[fileItem.id].cirugias.length;
+        const transferMonto = Number(fileItem.extractedData?.monto_transferido) || 0;
+        fileItem.saldoPendienteInterno = Math.max(0, transferMonto - totalImputado);
+        saveDraftDebounced();
+        return;
+      }
+    }
+  }
 
   const transferMonto = Number(fileItem.extractedData?.monto_transferido) || 0;
   if (transferMonto <= 0) return;
@@ -4749,7 +4812,8 @@ const ejecutarConfirmacionConciliacion = async (allowZero = false) => {
     );
 
     let newOrdenId = null;
-    if (!isOssumOnly && targetCirugias.length > 0) {
+    const giqTargetCirugias = targetCirugias.filter(c => !c.isOssumOnly && !String(c.id).startsWith('ossum-'));
+    if (!isOssumOnly && giqTargetCirugias.length > 0) {
       const ordenDePago = {
         monto_total_general: activeAsignadoMonto.value,
         comprobante_object_key: objectKey,
@@ -4758,7 +4822,7 @@ const ejecutarConfirmacionConciliacion = async (allowZero = false) => {
           {
             instrumentador_dni: activeFile.value.matchedInstrumentador.dni,
             monto_total_instrumentador: activeAsignadoMonto.value,
-            cirugias: targetCirugias.map(c => ({
+            cirugias: giqTargetCirugias.map(c => ({
               id: c.id,
               monto: Number(c.parte1) || 0
             }))
