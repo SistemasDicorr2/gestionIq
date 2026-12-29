@@ -2486,7 +2486,9 @@ const activeErpMatchItem = computed(() => {
 });
 
 const activeErpLiquidaciones = computed(() => {
-  return activeErpMatchItem.value ? activeErpMatchItem.value.liquidaciones : [];
+  return Array.isArray(activeErpMatchItem.value?.liquidaciones)
+    ? activeErpMatchItem.value.liquidaciones
+    : [];
 });
 
 const activeCirugias = computed(() => {
@@ -3235,35 +3237,36 @@ const filteredInstrumentadoresOptions = computed(() => {
 const asociacionesBancariasList = ref([]);
 
 const selectInstrumentadorFromModal = async (inst) => {
-  if (!targetInstFile.value) return;
+  const fileItem = targetInstFile.value;
+  if (!fileItem) return;
 
-  targetInstFile.value.matchedInstrumentador = {
+  fileItem.matchedInstrumentador = {
     dni: inst.dni,
     nombre: inst.nombre
   };
 
   // Re-evaluar duplicados por seguridad
-  checkDuplicateTransfer(targetInstFile.value);
+  checkDuplicateTransfer(fileItem);
 
   // Auto vincular cirugías pendientes para este profesional si coinciden
-  autoMatchSurgeriesForFile(targetInstFile.value);
+  autoMatchSurgeriesForFile(fileItem);
 
   // Iniciar subida del comprobante a R2 en segundo plano
-  uploadComprobanteToR2(targetInstFile.value).catch(err => {
+  uploadComprobanteToR2(fileItem).catch(err => {
     console.warn("Subida en segundo plano pendiente:", err);
   });
 
-  if (rememberAccountRule.value && targetInstFile.value.extractedData) {
+  if (rememberAccountRule.value && fileItem.extractedData) {
     try {
-      const cleanCuit = targetInstFile.value.extractedData.destinatario_cuit_cuil ? targetInstFile.value.extractedData.destinatario_cuit_cuil.replace(/\D/g, '') : null;
-      const cleanAlias = targetInstFile.value.extractedData.destinatario_cbu_alias ? targetInstFile.value.extractedData.destinatario_cbu_alias.trim().toLowerCase() : null;
+      const cleanCuit = fileItem.extractedData.destinatario_cuit_cuil ? fileItem.extractedData.destinatario_cuit_cuil.replace(/\D/g, '') : null;
+      const cleanAlias = fileItem.extractedData.destinatario_cbu_alias ? fileItem.extractedData.destinatario_cbu_alias.trim().toLowerCase() : null;
 
       if (cleanCuit || cleanAlias) {
         const newAsoc = {
           cuit_cuil: cleanCuit,
           cbu_alias: cleanAlias,
-          titular_nombre: targetInstFile.value.extractedData.destinatario_nombre,
-          banco: targetInstFile.value.extractedData.destinatario_banco,
+          titular_nombre: fileItem.extractedData.destinatario_nombre,
+          banco: fileItem.extractedData.destinatario_banco,
           instrumentador_dni: inst.dni,
           instrumentador_nombre: inst.nombre
         };
@@ -3278,7 +3281,35 @@ const selectInstrumentadorFromModal = async (inst) => {
           asociacionesBancariasList.value.push(newAsoc);
         }
 
-        await supabase.from('conciliacion_asociaciones_bancarias').upsert(newAsoc, { onConflict: 'cuit_cuil' });
+        let existingRow = null;
+        if (cleanCuit) {
+          const { data } = await supabase
+            .from('conciliacion_asociaciones_bancarias')
+            .select('id')
+            .eq('cuit_cuil', cleanCuit)
+            .limit(1)
+            .maybeSingle();
+          existingRow = data;
+        } else if (cleanAlias) {
+          const { data } = await supabase
+            .from('conciliacion_asociaciones_bancarias')
+            .select('id')
+            .eq('cbu_alias', cleanAlias)
+            .limit(1)
+            .maybeSingle();
+          existingRow = data;
+        }
+
+        if (existingRow?.id) {
+          await supabase
+            .from('conciliacion_asociaciones_bancarias')
+            .update(newAsoc)
+            .eq('id', existingRow.id);
+        } else {
+          await supabase
+            .from('conciliacion_asociaciones_bancarias')
+            .insert(newAsoc);
+        }
         toast.success(`Asociación de titular aprendida para ${inst.nombre}.`);
       }
     } catch (e) {
@@ -3286,7 +3317,7 @@ const selectInstrumentadorFromModal = async (inst) => {
     }
   }
 
-  setActiveFile(targetInstFile.value);
+  setActiveFile(fileItem);
   showInstSearchModal.value = false;
   targetInstFile.value = null;
   saveDraftDebounced();
@@ -4556,6 +4587,7 @@ const fileToBase64 = (file) => {
 };
 
 const setActiveFile = (item) => {
+  if (!item || !item.id) return;
   activeFileId.value = item.id;
   saveDraftDebounced();
 };
