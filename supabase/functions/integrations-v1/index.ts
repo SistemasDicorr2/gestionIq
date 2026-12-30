@@ -280,6 +280,7 @@ serve(async (req: Request) => {
           estado: "Pendiente",
           estado_pago: "Pendiente",
           token: newToken,
+          ossum_company_id: keyRecord.ossum_company_id || null,
         };
 
         const { data: inserted, error: insErr } = await supabase
@@ -317,6 +318,7 @@ serve(async (req: Request) => {
           if (body.representante_ventas !== undefined) updatePayload.representante_ventas = body.representante_ventas ? String(body.representante_ventas).trim() : null;
           if (finalInfoAdicional !== null) updatePayload.info_adicional = finalInfoAdicional;
           if (body.observaciones !== undefined && !isRefInObs) updatePayload.observaciones = finalObservaciones;
+          if (keyRecord.ossum_company_id) updatePayload.ossum_company_id = keyRecord.ossum_company_id;
 
           await supabase.from("reportes").update(updatePayload).eq("id", reporteId);
         }
